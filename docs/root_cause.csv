@@ -1,0 +1,35 @@
+kpi,layer,alert_type,start,end,alert_days,worst_change_pct,verdict,explanation,context
+net_sales,trusted,spike,2025-02-11,2025-02-11,1,87.2,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by acquisition channel = organic (81% of the change; usually 18% of the total)",
+refund_rate,trusted,spike,2025-02-22,2025-02-22,1,154.8,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by first order = False (82% of the change; usually 32% of the total)",
+completed_orders,trusted,spike,2025-03-21,2025-03-21,1,53.6,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by acquisition channel = organic (62% of the change; usually 23% of the total)",
+late_delivery_rate,trusted,spike,2025-04-16,2025-04-16,1,110.1,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+refund_rate,trusted,spike,2025-06-25,2025-06-25,1,154.5,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by first order = False (98% of the change; usually 56% of the total)",
+late_delivery_rate,trusted,spike,2025-07-13,2025-07-15,2,132.3,BUSINESS CHANGE,"lasted 2 alert days; broad: no single segment explains it, every part of the business moved",
+spend_feed_tiktok_ads,raw,missing,2025-08-10,2025-08-19,10,,DATA PROBLEM,the tiktok_ads feed sent no rows for 10 day(s); the trusted spend silently under-counts these days,
+naive_revenue,raw,spike,2025-10-25,2025-10-25,1,48.3,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.3x); driven by raw channel = web (88% of the change; usually 54% of the total)",
+marketing_spend,trusted,spike,2025-11-03,2025-11-03,1,55.6,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+marketing_spend,trusted,spike,2025-11-06,2025-11-06,1,88.7,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+late_delivery_rate,trusted,spike,2025-11-15,2025-11-19,4,171.1,BUSINESS CHANGE,"lasted 4 alert days; broad: no single segment explains it, every part of the business moved",holiday season
+late_delivery_rate,trusted,spike,2026-02-01,2026-02-01,1,99.0,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by first order = True (85% of the change; usually 39% of the total)",
+marketing_spend,trusted,spike,2026-02-28,2026-02-28,1,74.1,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by ad channel = google_ads (85% of the change; usually 48% of the total)",
+naive_revenue,raw,spike,2026-03-19,2026-03-19,1,58.1,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.3x, normally 1.3x); broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,spike,2026-04-24,2026-04-24,1,55.1,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.3x); broad: no single segment explains it, every part of the business moved",
+completed_orders,trusted,spike,2026-04-24,2026-04-24,1,47.2,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2026-04-24,2026-04-24,1,74.8,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,spike,2026-05-01,2026-05-01,1,39.0,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.3x, normally 1.3x); broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,spike,2026-05-04,2026-05-04,1,47.7,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.3x); driven by raw channel = web (84% of the change; usually 55% of the total)",
+completed_orders,trusted,drop,2026-06-16,2026-06-16,1,35.1,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,drop,2026-06-16,2026-06-16,1,45.0,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.3x); broad: no single segment explains it, every part of the business moved",
+completed_orders,trusted,spike,2026-06-19,2026-06-19,1,50.0,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,spike,2026-07-06,2026-07-06,1,39.5,ONE-DAY BLIP,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.3x); broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2026-07-06,2026-07-06,1,54.5,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2026-07-13,2026-07-13,1,67.5,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+naive_revenue,raw,spike,2026-09-08,2026-09-14,7,2242.8,DATA PROBLEM,"raw revenue was 17.7x trusted net sales (normally 1.3x), so the raw feed is wrong, not the business; driven by raw channel = marketplace (99% of the change; usually 10% of the total)",
+marketing_spend,trusted,spike,2026-09-17,2026-09-17,1,76.9,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,drop,2026-09-20,2026-09-20,1,40.2,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2026-09-28,2026-09-28,1,52.5,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by first order = False (all of the change; usually 63% of the total)",
+marketing_spend,trusted,spike,2026-11-01,2026-11-01,1,103.7,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by ad channel = google_ads (91% of the change; usually 54% of the total)",
+late_delivery_rate,trusted,spike,2026-11-15,2026-11-17,3,209.2,BUSINESS CHANGE,"lasted 3 alert days; broad: no single segment explains it, every part of the business moved",holiday season
+net_sales,trusted,drop,2026-11-27,2026-11-30,4,90.1,NOT SETTLED YET,"71% of these orders are still pending (usually 0%); they will become completed or refunded, so this is not a real drop",holiday season
+completed_orders,trusted,drop,2026-11-27,2026-11-30,4,85.5,NOT SETTLED YET,"71% of these orders are still pending (usually 0%); they will become completed or refunded, so this is not a real drop",holiday season
+marketing_spend,trusted,drop,2026-11-28,2026-11-30,3,88.4,NOT SETTLED YET,"the last days of the data; recent cost data is often incomplete, so check again in a few days before acting",holiday season
