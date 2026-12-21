@@ -6,7 +6,10 @@
   - [x] Revenue waterfall: naive vs trusted revenue, step by step
   - [x] Data incident drill (September 2026 cents incident)
   - [x] Plain-English KPI dictionary
-- [ ] Day 4: Tableau dashboards, two AI analysts, accuracy benchmark
+- [x] Day 4: Tableau dashboards, AI analyst accuracy benchmark (raw 8/30, clean 25/30, semantic 30/30)
+  - [x] KPI anomaly alerts (rolling median + MAD), validated on planted incidents (4/4 caught)
+  - [x] Root-cause analysis: data problem vs not settled yet vs business change, with segment drivers
+  - [x] Finance vs Marketing: gross_bookings vs net_sales, reconciliation bridge to the cent
   - [ ] Trust-aware AI analyst that warns on low-trust numbers
 - [ ] Day 5: results, Streamlit demo, README, interview prep
   - [ ] Cost-of-bad-data estimate
