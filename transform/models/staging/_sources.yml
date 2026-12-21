@@ -1,0 +1,23 @@
+version: 2
+
+# The raw tables loaded by scripts/load_raw.py.
+# dbt reads from these "sources" and never changes them.
+sources:
+  - name: raw
+    description: Raw exports from BrightCart's five source systems, all columns as text.
+    schema: raw
+    tables:
+      - name: customers
+        description: Customer database (CRM). One row per customer account.
+      - name: products
+        description: Product catalog. One row per product.
+      - name: orders
+        description: Order system. One row per order (some loaded twice).
+      - name: order_items
+        description: Order system. One row per product line in an order.
+      - name: payments
+        description: Payment processor. One row per payment attempt or refund.
+      - name: marketing_spend
+        description: Ad platforms. One row per channel per day.
+      - name: support_tickets
+        description: Help desk. One row per support ticket.

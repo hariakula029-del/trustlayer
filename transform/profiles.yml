@@ -1,0 +1,9 @@
+# How dbt connects to the warehouse.
+# Kept inside the project (not ~/.dbt) because DuckDB needs no password.
+trustlayer:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../warehouse/trustlayer.duckdb
+      threads: 4
