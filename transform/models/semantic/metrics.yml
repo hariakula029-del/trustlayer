@@ -18,6 +18,21 @@ metrics:
     type_params:
       measure: net_sales
 
+  # Marketing's "revenue". Kept as its OWN metric with its own name, so it is never
+  # confused with net_sales. It answers a different question: how much did
+  # customers put in their carts and check out, before anything was cancelled?
+  - name: gross_bookings
+    label: Gross bookings
+    description: Order total of every order placed, any status, including tax and shipping. NOT revenue - includes cancelled, refunded and pending orders. Use net_sales for revenue.
+    config:
+      meta:
+        owner: Marketing
+        question: "How much did customers check out for, before cancellations and refunds?"
+        format: money
+    type: simple
+    type_params:
+      measure: gross_bookings
+
   - name: completed_orders
     label: Completed orders
     description: Orders that were paid, shipped and not refunded.

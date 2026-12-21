@@ -38,6 +38,10 @@ semantic_models:
       - name: net_sales
         description: Subtotal minus discount, completed orders only.
         agg: sum
+      - name: gross_bookings
+        description: Order total (incl. tax and shipping) of every order placed, any status.
+        agg: sum
+        expr: order_total
       - name: order_count
         description: All orders placed, any status.
         agg: count
