@@ -6,6 +6,8 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
+contourpy==1.4.0
+cycler==0.12.1
 daff==1.4.2
 dbt-adapters==1.25.0
 dbt-common==1.39.0
@@ -18,6 +20,7 @@ dbt-protos==1.0.615
 deepdiff==8.6.2
 duckdb==2.0.1
 Faker==40.83.0
+fonttools==4.69.1
 halo==0.0.31
 idna==3.22
 importlib_metadata==10.2.0
@@ -25,11 +28,13 @@ isodate==0.7.2
 Jinja2==3.1.6
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
+kiwisolver==1.5.1
 lazy-importer==0.1.0
 leather==0.4.1
 log-symbols==0.0.14
 MarkupSafe==3.0.4
 mashumaro==3.17
+matplotlib==3.11.2
 metricflow==0.214.0
 more-itertools==10.8.0
 msgpack==1.2.4
@@ -41,9 +46,11 @@ packaging==26.4
 pandas==3.1.2
 parsedatetime==2.6
 pathspec==1.0.4
+pillow==13.0.0
 protobuf==6.33.6
 pydantic==2.14.4
 pydantic_core==2.50.5
+pyparsing==3.3.4
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 python-slugify==9.2.1
