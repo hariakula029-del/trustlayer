@@ -1,0 +1,541 @@
+{
+  "metrics": [
+    {
+      "name": "average_order_value",
+      "label": "Average order value (AOV)",
+      "description": "Net sales divided by completed orders.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "average_satisfaction",
+      "label": "Average satisfaction (CSAT)",
+      "description": "Average 1-5 survey score, among tickets that got an answer.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "ticket__created_date",
+        "ticket__priority",
+        "ticket__reason"
+      ]
+    },
+    {
+      "name": "completed_orders",
+      "label": "Completed orders",
+      "description": "Orders that were paid, shipped and not refunded.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "customer_acquisition_cost",
+      "label": "Customer acquisition cost (CAC)",
+      "description": "Marketing spend divided by new customers from paid channels.",
+      "helper": false,
+      "dimensions": [
+        "acquisition_day__activity_date",
+        "acquisition_day__channel",
+        "acquisition_day__is_paid_channel",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "customer_lifetime_value",
+      "label": "Customer lifetime value (LTV)",
+      "description": "Average lifetime net sales per customer with at least one order.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "customers_with_orders",
+      "label": "Customers with orders",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "delivered_orders",
+      "label": "Delivered orders",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "fulfilled_lines",
+      "label": "Fulfilled product lines",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "fulfilled_orders",
+      "label": "Fulfilled orders",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "gross_margin",
+      "label": "Gross margin",
+      "description": "Gross profit divided by net sales, for completed orders where the product cost is known.",
+      "helper": false,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "gross_profit",
+      "label": "Gross profit",
+      "description": "Sales minus product cost, completed orders with known cost.",
+      "helper": false,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "item_refund_rate",
+      "label": "Item refund rate",
+      "description": "Share of product lines whose order was refunded. Use this (not refund_rate) to compare product categories, because one order can contain several categories.\n",
+      "helper": false,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "late_deliveries",
+      "label": "Late deliveries",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "late_delivery_rate",
+      "label": "Late delivery rate",
+      "description": "Orders delivered after the promised date, divided by delivered orders.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "lifetime_net_sales",
+      "label": "Lifetime net sales",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "marketing_spend",
+      "label": "Marketing spend",
+      "description": "Ad spend across Google, Meta, TikTok and email.",
+      "helper": false,
+      "dimensions": [
+        "acquisition_day__activity_date",
+        "acquisition_day__channel",
+        "acquisition_day__is_paid_channel",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "net_sales",
+      "label": "Net sales",
+      "description": "Subtotal minus discounts for completed orders. Excludes tax, shipping, cancelled and refunded orders.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "new_customers",
+      "label": "New customers",
+      "description": "People who signed up, by signup date and acquisition channel.",
+      "helper": false,
+      "dimensions": [
+        "acquisition_day__activity_date",
+        "acquisition_day__channel",
+        "acquisition_day__is_paid_channel",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "new_paid_customers",
+      "label": "New paid customers",
+      "description": "New customers who came from a paid channel.",
+      "helper": true,
+      "dimensions": [
+        "acquisition_day__activity_date",
+        "acquisition_day__channel",
+        "acquisition_day__is_paid_channel",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "refund_rate",
+      "label": "Refund rate",
+      "description": "Refunded orders divided by fulfilled orders (completed + refunded).",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "refunded_lines",
+      "label": "Refunded product lines",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "refunded_orders",
+      "label": "Refunded orders",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel"
+      ]
+    },
+    {
+      "name": "repeat_customers",
+      "label": "Repeat customers",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "repeat_purchase_rate",
+      "label": "Repeat purchase rate",
+      "description": "Share of customers with at least one order who ordered again.",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time"
+      ]
+    },
+    {
+      "name": "sales_with_known_cost",
+      "label": "Sales with known cost",
+      "description": "Helper for gross margin.",
+      "helper": true,
+      "dimensions": [
+        "metric_time",
+        "order__customer__acquisition_channel",
+        "order__customer__first_order_discount_rate",
+        "order__customer__first_order_was_late",
+        "order__customer__is_repeat_customer",
+        "order__customer__signup_date",
+        "order__is_delivered_late",
+        "order__is_first_order",
+        "order__order_date",
+        "order__order_status",
+        "order__sales_channel",
+        "order_item__order_date",
+        "product__category"
+      ]
+    },
+    {
+      "name": "satisfaction_responses",
+      "label": "Satisfaction responses",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "ticket__created_date",
+        "ticket__priority",
+        "ticket__reason"
+      ]
+    },
+    {
+      "name": "satisfaction_score_sum",
+      "label": "Satisfaction score sum",
+      "description": "",
+      "helper": true,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "ticket__created_date",
+        "ticket__priority",
+        "ticket__reason"
+      ]
+    },
+    {
+      "name": "support_tickets",
+      "label": "Support tickets",
+      "description": "",
+      "helper": false,
+      "dimensions": [
+        "customer__acquisition_channel",
+        "customer__first_order_discount_rate",
+        "customer__first_order_was_late",
+        "customer__is_repeat_customer",
+        "customer__signup_date",
+        "metric_time",
+        "ticket__created_date",
+        "ticket__priority",
+        "ticket__reason"
+      ]
+    }
+  ],
+  "dimension_values": {
+    "order__sales_channel": [
+      "marketplace",
+      "mobile_app",
+      "web"
+    ],
+    "order__order_status": [
+      "cancelled",
+      "completed",
+      "pending",
+      "refunded"
+    ],
+    "customer__acquisition_channel": [
+      "email",
+      "google_ads",
+      "meta_ads",
+      "organic",
+      "referral",
+      "tiktok_ads",
+      "unknown"
+    ],
+    "acquisition_day__channel": [
+      "email",
+      "google_ads",
+      "meta_ads",
+      "organic",
+      "referral",
+      "tiktok_ads",
+      "unknown"
+    ],
+    "product__category": [
+      "Beauty",
+      "Books",
+      "Clothing",
+      "Electronics",
+      "Home & Kitchen",
+      "Sports",
+      "Toys",
+      "Unknown"
+    ],
+    "ticket__reason": [
+      "account_issue",
+      "damaged_item",
+      "late_delivery",
+      "other",
+      "refund_request",
+      "wrong_item"
+    ],
+    "ticket__priority": [
+      "high",
+      "low",
+      "medium"
+    ]
+  }
+}

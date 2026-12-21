@@ -1,0 +1,4 @@
+analyst,model,correct,total,accuracy,easy_correct,medium_correct,hard_correct,easy_total,medium_total,hard_total,tokens_in,tokens_out
+raw_sql,gemini-3.8-flash,0,3,0.0,0,0,0,3,0,0,13837,121
+clean_sql,gemini-3.8-flash,3,3,1.0,3,0,0,3,0,0,18370,81
+semantic,gemini-3.8-flash,3,3,1.0,3,0,0,3,0,0,9421,37

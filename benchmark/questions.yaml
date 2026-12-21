@@ -1,0 +1,327 @@
+# TrustLayer AI benchmark: 30 business questions with known correct answers.
+#
+# Each question has:
+#   question     what the AI analyst is asked (the only field the AI sees)
+#   answer_type  number (a value) or label (a name, like a channel or a month)
+#   truth_sql    the official answer, computed on the clean marts with the
+#                same definitions as the semantic layer (not shown to the AI)
+#   gold         the semantic-layer request a perfect analyst would make.
+#                Used only to double-check truth_sql (not shown to the AI)
+#   trap         which data problem makes this question tricky, if any
+#
+# Conventions the AI is told: rates are fractions between 0 and 1,
+# money is in US dollars, months are written YYYY-MM.
+
+questions:
+
+  # ---------- Easy: one KPI, no filters ----------
+
+  - id: Q01
+    difficulty: easy
+    question: What are BrightCart's total net sales across all time?
+    answer_type: number
+    trap: cents incident, duplicate orders, cancelled/refunded orders
+    truth_sql: select sum(net_sales) from marts.fct_orders
+    gold: {metrics: [net_sales]}
+
+  - id: Q02
+    difficulty: easy
+    question: How many completed orders has BrightCart had in total?
+    answer_type: number
+    trap: duplicate orders, inconsistent status spellings
+    truth_sql: select count(*) from marts.fct_orders where order_status = 'completed'
+    gold: {metrics: [completed_orders]}
+
+  - id: Q03
+    difficulty: easy
+    question: What is BrightCart's average order value across all time?
+    answer_type: number
+    trap: cents incident, which orders count
+    truth_sql: |
+      select sum(net_sales) / sum(case when order_status = 'completed' then 1 else 0 end)
+      from marts.fct_orders
+    gold: {metrics: [average_order_value]}
+
+  - id: Q04
+    difficulty: easy
+    question: What is BrightCart's overall refund rate?
+    answer_type: number
+    trap: status spellings (Refunded / refunded), definition of the denominator
+    truth_sql: |
+      select sum(case when order_status = 'refunded' then 1 else 0 end)
+           / sum(case when order_status in ('completed', 'refunded') then 1 else 0 end)
+      from marts.fct_orders
+    gold: {metrics: [refund_rate]}
+
+  - id: Q05
+    difficulty: easy
+    question: What share of delivered orders arrived late?
+    answer_type: number
+    trap: duplicate orders
+    truth_sql: |
+      select sum(case when is_delivered_late then 1 else 0 end)
+           / sum(case when delivered_at is not null then 1 else 0 end)
+      from marts.fct_orders
+    gold: {metrics: [late_delivery_rate]}
+
+  - id: Q06
+    difficulty: easy
+    question: How much has BrightCart spent on marketing in total?
+    answer_type: number
+    trap: duplicate spend rows
+    truth_sql: select sum(spend) from marts.fct_acquisition_daily
+    gold: {metrics: [marketing_spend]}
+
+  - id: Q07
+    difficulty: easy
+    question: How many new customers has BrightCart acquired in total?
+    answer_type: number
+    trap: duplicate customer accounts (same person, several accounts)
+    truth_sql: select sum(new_customers) from marts.fct_acquisition_daily
+    gold: {metrics: [new_customers]}
+
+  - id: Q08
+    difficulty: easy
+    question: How many support tickets has BrightCart received in total?
+    answer_type: number
+    trap: null
+    truth_sql: select count(*) from marts.fct_support_tickets
+    gold: {metrics: [support_tickets]}
+
+  - id: Q09
+    difficulty: easy
+    question: What is the average customer satisfaction score on support tickets (1 to 5 scale)?
+    answer_type: number
+    trap: unanswered surveys
+    truth_sql: select avg(satisfaction_score) from marts.fct_support_tickets
+    gold: {metrics: [average_satisfaction]}
+
+  - id: Q10
+    difficulty: easy
+    question: What is BrightCart's overall gross margin?
+    answer_type: number
+    trap: products with unknown cost, which orders count
+    truth_sql: |
+      select sum(case when order_status = 'completed' then line_gross_profit end)
+           / sum(case when order_status = 'completed' and line_cost is not null then line_amount end)
+      from marts.fct_order_items
+    gold: {metrics: [gross_margin]}
+
+  # ---------- Medium: one filter or one breakdown ----------
+
+  - id: Q11
+    difficulty: medium
+    question: What were BrightCart's net sales in 2025?
+    answer_type: number
+    trap: duplicate orders, cancelled/refunded orders
+    truth_sql: |
+      select sum(net_sales) from marts.fct_orders
+      where order_date between '2025-01-01' and '2025-12-31'
+    gold: {metrics: [net_sales], start_date: '2025-01-01', end_date: '2025-12-31'}
+
+  - id: Q12
+    difficulty: medium
+    question: What were BrightCart's net sales in September 2026?
+    answer_type: number
+    trap: cents incident (Sep 8-14, 2026 marketplace amounts are 100x too big)
+    truth_sql: |
+      select sum(net_sales) from marts.fct_orders
+      where order_date between '2026-09-01' and '2026-09-30'
+    gold: {metrics: [net_sales], start_date: '2026-09-01', end_date: '2026-09-30'}
+
+  - id: Q13
+    difficulty: medium
+    question: How many completed orders did BrightCart have in the fourth quarter of 2025 (October to December)?
+    answer_type: number
+    trap: status spellings
+    truth_sql: |
+      select count(*) from marts.fct_orders
+      where order_status = 'completed' and order_date between '2025-10-01' and '2025-12-31'
+    gold: {metrics: [completed_orders], start_date: '2025-10-01', end_date: '2025-12-31'}
+
+  - id: Q14
+    difficulty: medium
+    question: Which sales channel had the highest net sales in 2026?
+    answer_type: label
+    trap: cents incident inflates marketplace
+    truth_sql: |
+      select sales_channel from marts.fct_orders
+      where order_date between '2026-01-01' and '2026-12-31'
+      group by 1 order by sum(net_sales) desc limit 1
+    gold: {metrics: [net_sales], group_by: [order__sales_channel], start_date: '2026-01-01', end_date: '2026-12-31', order: [-net_sales], limit: 1}
+
+  - id: Q15
+    difficulty: medium
+    question: What are BrightCart's total net sales from the marketplace sales channel, across all time?
+    answer_type: number
+    trap: cents incident
+    truth_sql: select sum(net_sales) from marts.fct_orders where sales_channel = 'marketplace'
+    gold: {metrics: [net_sales], where: ["{{ Dimension('order__sales_channel') }} = 'marketplace'"]}
+
+  - id: Q16
+    difficulty: medium
+    question: Which product category has the lowest gross margin?
+    answer_type: label
+    trap: inconsistent category spellings, products with unknown cost
+    truth_sql: |
+      select p.category
+      from marts.fct_order_items i join marts.dim_products p using (product_id)
+      group by 1
+      having sum(case when i.order_status = 'completed' and i.line_cost is not null then i.line_amount end) > 0
+      order by sum(case when i.order_status = 'completed' then i.line_gross_profit end)
+             / sum(case when i.order_status = 'completed' and i.line_cost is not null then i.line_amount end)
+      limit 1
+    gold: {metrics: [gross_margin], group_by: [product__category], order: [gross_margin], limit: 1}
+
+  - id: Q17
+    difficulty: medium
+    question: Which product category has the highest refund rate, measured as the share of product lines whose order was refunded?
+    answer_type: label
+    trap: one order can contain several categories, category spellings
+    truth_sql: |
+      select p.category
+      from marts.fct_order_items i join marts.dim_products p using (product_id)
+      where p.category <> 'Unknown'
+      group by 1
+      order by sum(case when i.order_status = 'refunded' then 1 else 0 end)
+             / sum(case when i.order_status in ('completed', 'refunded') then 1 else 0 end) desc
+      limit 1
+    gold: {metrics: [item_refund_rate], group_by: [product__category], where: ["{{ Dimension('product__category') }} <> 'Unknown'"], order: [-item_refund_rate], limit: 1}
+
+  - id: Q18
+    difficulty: medium
+    question: Which customer acquisition channel has the lowest repeat purchase rate?
+    answer_type: label
+    trap: duplicate customer accounts
+    truth_sql: |
+      select acquisition_channel from marts.dim_customers
+      group by 1
+      having sum(case when total_orders > 0 then 1 else 0 end) > 0
+      order by sum(case when is_repeat_customer then 1 else 0 end)
+             / sum(case when total_orders > 0 then 1 else 0 end)
+      limit 1
+    gold: {metrics: [repeat_purchase_rate], group_by: [customer__acquisition_channel], order: [repeat_purchase_rate], limit: 1}
+
+  - id: Q19
+    difficulty: medium
+    question: How much did BrightCart spend on TikTok ads in 2025?
+    answer_type: number
+    trap: duplicate spend rows
+    truth_sql: |
+      select sum(spend) from marts.fct_acquisition_daily
+      where channel = 'tiktok_ads' and activity_date between '2025-01-01' and '2025-12-31'
+    gold: {metrics: [marketing_spend], where: ["{{ Dimension('acquisition_day__channel') }} = 'tiktok_ads'"], start_date: '2025-01-01', end_date: '2025-12-31'}
+
+  - id: Q20
+    difficulty: medium
+    question: What is BrightCart's overall customer acquisition cost (CAC)?
+    answer_type: number
+    trap: definition (only customers from paid channels), duplicate accounts
+    truth_sql: |
+      select sum(spend) / sum(case when is_paid_channel then new_customers else 0 end)
+      from marts.fct_acquisition_daily
+    gold: {metrics: [customer_acquisition_cost]}
+
+  - id: Q21
+    difficulty: medium
+    question: What share of customers who placed at least one order went on to order again?
+    answer_type: number
+    trap: duplicate customer accounts
+    truth_sql: |
+      select sum(case when is_repeat_customer then 1 else 0 end)
+           / sum(case when total_orders > 0 then 1 else 0 end)
+      from marts.dim_customers
+    gold: {metrics: [repeat_purchase_rate]}
+
+  - id: Q22
+    difficulty: medium
+    question: Which month had BrightCart's highest net sales? Answer with the month as YYYY-MM.
+    answer_type: label
+    trap: cents incident (September 2026)
+    truth_sql: |
+      select strftime(date_trunc('month', order_date), '%Y-%m') from marts.fct_orders
+      group by 1 order by sum(net_sales) desc limit 1
+    gold: {metrics: [net_sales], group_by: [metric_time__month], order: [-net_sales], limit: 1}
+
+  # ---------- Hard: combine definitions, filters and joins ----------
+
+  - id: Q23
+    difficulty: hard
+    question: What are the total net sales from customers who were acquired through TikTok ads?
+    answer_type: number
+    trap: duplicate accounts, joining orders to customers
+    truth_sql: |
+      select sum(o.net_sales) from marts.fct_orders o
+      join marts.dim_customers c using (customer_id)
+      where c.acquisition_channel = 'tiktok_ads'
+    gold: {metrics: [net_sales], where: ["{{ Dimension('customer__acquisition_channel') }} = 'tiktok_ads'"]}
+
+  - id: Q24
+    difficulty: hard
+    question: What is BrightCart's customer lifetime value, the average lifetime net sales per customer who placed at least one order?
+    answer_type: number
+    trap: duplicate accounts, cents incident
+    truth_sql: |
+      select sum(lifetime_net_sales) / sum(case when total_orders > 0 then 1 else 0 end)
+      from marts.dim_customers
+    gold: {metrics: [customer_lifetime_value]}
+
+  - id: Q25
+    difficulty: hard
+    question: What was the average order value on the mobile app channel in 2026?
+    answer_type: number
+    trap: which orders count
+    truth_sql: |
+      select sum(net_sales) / sum(case when order_status = 'completed' then 1 else 0 end)
+      from marts.fct_orders
+      where sales_channel = 'mobile_app' and order_date between '2026-01-01' and '2026-12-31'
+    gold: {metrics: [average_order_value], where: ["{{ Dimension('order__sales_channel') }} = 'mobile_app'"], start_date: '2026-01-01', end_date: '2026-12-31'}
+
+  - id: Q26
+    difficulty: hard
+    question: What share of delivered first orders (a customer's very first order) arrived late?
+    answer_type: number
+    trap: duplicate accounts change which order is "first"
+    truth_sql: |
+      select sum(case when is_delivered_late then 1 else 0 end)
+           / sum(case when delivered_at is not null then 1 else 0 end)
+      from marts.fct_orders where is_first_order
+    gold: {metrics: [late_delivery_rate], where: ["{{ Dimension('order__is_first_order') }}"]}
+
+  - id: Q27
+    difficulty: hard
+    question: What were the net sales from customers' first orders in November 2025?
+    answer_type: number
+    trap: duplicate accounts change which order is "first"
+    truth_sql: |
+      select sum(net_sales) from marts.fct_orders
+      where is_first_order and order_date between '2025-11-01' and '2025-11-30'
+    gold: {metrics: [net_sales], where: ["{{ Dimension('order__is_first_order') }}"], start_date: '2025-11-01', end_date: '2025-11-30'}
+
+  - id: Q28
+    difficulty: hard
+    question: What is the average satisfaction score for support tickets about late deliveries?
+    answer_type: number
+    trap: unanswered surveys
+    truth_sql: select avg(satisfaction_score) from marts.fct_support_tickets where reason = 'late_delivery'
+    gold: {metrics: [average_satisfaction], where: ["{{ Dimension('ticket__reason') }} = 'late_delivery'"]}
+
+  - id: Q29
+    difficulty: hard
+    question: How many distinct people have placed at least one order with BrightCart?
+    answer_type: number
+    trap: duplicate customer accounts (same person, several accounts)
+    truth_sql: select sum(case when total_orders > 0 then 1 else 0 end) from marts.dim_customers
+    gold: {metrics: [customers_with_orders]}
+
+  - id: Q30
+    difficulty: hard
+    question: What was the refund rate for marketplace orders in 2026?
+    answer_type: number
+    trap: status spellings, cents incident does not change counts
+    truth_sql: |
+      select sum(case when order_status = 'refunded' then 1 else 0 end)
+           / sum(case when order_status in ('completed', 'refunded') then 1 else 0 end)
+      from marts.fct_orders
+      where sales_channel = 'marketplace' and order_date between '2026-01-01' and '2026-12-31'
+    gold: {metrics: [refund_rate], where: ["{{ Dimension('order__sales_channel') }} = 'marketplace'"], start_date: '2026-01-01', end_date: '2026-12-31'}
