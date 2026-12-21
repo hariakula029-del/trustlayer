@@ -13,3 +13,6 @@
   - [ ] Run the dbt project on Snowflake (cloud warehouse)
   - [ ] GitHub Actions: run dbt tests on every push, badge in README
   - [ ] Publish the repository on GitHub
+- [ ] Day 6: TrustLayer on real data
+  - [ ] Run the data quality checks and Trust Score on a real public e-commerce dataset (Olist, about 100K orders; confirm license)
+  - [ ] Document real problems found that were NOT planted

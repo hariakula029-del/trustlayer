@@ -9,3 +9,4 @@ logs/
 target/
 dbt_packages/
 .user.yml
+tableau/data/
