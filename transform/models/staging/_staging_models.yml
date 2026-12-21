@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: >
+      One clean row per order from the order system. Duplicates removed,
+      status standardized, columns typed. Amounts are NOT yet corrected for
+      the September 2026 cents incident (see int_orders).
+    columns:
+      - name: order_id
+        description: Unique order number.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer who placed the order. May point to a customer that doesn't exist.
+        data_tests:
+          - not_null
+      - name: ordered_at
+        description: When the order was placed (US Eastern time).
+        data_tests:
+          - not_null
+      - name: order_status
+        description: completed, cancelled, refunded or pending.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'cancelled', 'refunded', 'pending']
+      - name: sales_channel
+        description: web, mobile_app or marketplace.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['web', 'mobile_app', 'marketplace']
+      - name: order_total
+        description: Amount charged, as sent by the source (in dollars, except during the cents incident).
+        data_tests:
+          - not_null
+      - name: is_delivered_late
+        description: True if delivered after the promised date. Null if not delivered yet or cancelled.
