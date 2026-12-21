@@ -22,3 +22,10 @@ models:
     marts:
       +materialized: table    # marts = final star schema, stored as real tables (fast to query)
       +schema: marts
+    trust:
+      +materialized: table    # trust = data quality checks and the Trust Score
+      +schema: trust
+
+seeds:
+  trustlayer:
+    +schema: trust

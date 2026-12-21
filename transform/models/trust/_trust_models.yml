@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: dq_checks
+    description: >
+      One row per data quality check on the latest build. Measures problems
+      that remain after cleaning, as the % of data affected.
+    columns:
+      - name: check_id
+        data_tests: [unique, not_null]
+      - name: failure_pct
+        description: Percent of the checked rows (or dollars) affected.
+        data_tests: [not_null]
+
+  - name: kpi_trust_scores
+    description: >
+      One Trust Score (0-100) per official KPI, with the main issue lowering it.
+      High = 95+, Medium = 85-95, Low = below 85. Read by dashboards and the AI analyst.
+    columns:
+      - name: metric_name
+        description: Same name as in the semantic layer (metrics.yml).
+        data_tests: [unique, not_null]
+      - name: trust_score
+        data_tests: [not_null]
+      - name: trust_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['High', 'Medium', 'Low']
+
+seeds:
+  - name: kpi_trust_rules
+    description: Which data quality checks affect which KPI, and how strongly (weight).

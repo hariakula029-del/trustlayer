@@ -1,0 +1,24 @@
+metric_name,metric_label,check_id,weight,why_it_matters
+net_sales,Net sales,C01,5,If orders and payments disagree the revenue itself is wrong
+net_sales,Net sales,C02,2,Auto-corrected amounts are probably right but unconfirmed
+completed_orders,Completed orders,C01,5,Order status must agree with payments
+average_order_value,Average order value (AOV),C01,5,Built on net sales
+average_order_value,Average order value (AOV),C02,2,Built on net sales
+gross_margin,Gross margin,C05,2,Margin can't be computed for sales with no product cost
+gross_margin,Gross margin,C06,2,Deleted products have no category or cost
+gross_profit,Gross profit,C05,2,Profit is understated when cost is unknown
+gross_profit,Gross profit,C06,2,Deleted products have no cost
+item_refund_rate,Item refund rate,C06,2,Refunds of deleted products can't be assigned to a category
+refund_rate,Refund rate,C01,5,Refund status must agree with payments
+late_delivery_rate,Late delivery rate,,0,No known issues
+new_customers,New customers,C10,1,Merging accounts by email is a rule and can be wrong
+marketing_spend,Marketing spend,C07,5,Missing days make spend look lower than it was
+customer_acquisition_cost,Customer acquisition cost (CAC),C07,5,Missing spend days make CAC look cheaper
+customer_acquisition_cost,Customer acquisition cost (CAC),C04,2,Customers with no channel can't be credited to any channel
+repeat_purchase_rate,Repeat purchase rate,C03,1,Orders from unknown customers are missing from customer histories
+repeat_purchase_rate,Repeat purchase rate,C10,1,Wrongly merged or unmerged accounts change who counts as returning
+customer_lifetime_value,Customer lifetime value (LTV),C03,2,Revenue from unknown customers is missing from lifetime value
+customer_lifetime_value,Customer lifetime value (LTV),C04,1,LTV by channel misses customers with no channel
+customer_lifetime_value,Customer lifetime value (LTV),C10,1,Account merging changes the number of customers
+support_tickets,Support tickets,C08,1,Some tickets have impossible timestamps
+average_satisfaction,Average satisfaction (CSAT),C09,0.3,Only about 40% of customers answer - the score may not represent everyone
