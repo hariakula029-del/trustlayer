@@ -1,0 +1,107 @@
+version: 2
+
+models:
+  # ---------------- Dimensions: who, what, when ----------------
+  - name: dim_date
+    description: One row per calendar day, 2024 to 2026.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: dim_customers
+    description: >
+      One row per real person (duplicate accounts merged), with their order
+      history, plus one 'UNKNOWN' row for orders from customers missing in the CRM.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: acquisition_channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['google_ads', 'meta_ads', 'tiktok_ads', 'email', 'organic', 'referral', 'unknown']
+      - name: first_order_was_late
+        description: True if the customer's first order arrived after the promised date.
+      - name: lifetime_net_sales
+        description: Sum of net sales from all the customer's completed orders.
+
+  - name: dim_products
+    description: One row per product, plus one 'UNKNOWN' row for products deleted from the catalog.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: margin_rate
+        description: (price - cost) / price. Null when the cost is unknown.
+
+  # ---------------- Facts: what happened ----------------
+  - name: fct_orders
+    description: One row per order. Trusted dollar amounts, verified against payments.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: net_sales
+        description: Subtotal minus discount for completed orders; 0 otherwise. Excludes tax and shipping.
+        data_tests: [not_null]
+
+  - name: fct_order_items
+    description: One row per product line in an order.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+
+  - name: fct_marketing_spend
+    description: One row per paid channel per day.
+    columns:
+      - name: spend_id
+        data_tests: [unique, not_null]
+      - name: spend_date
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
+  - name: fct_support_tickets
+    description: One row per support ticket, linked to a customer through its order or email.
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: customer_match_method
+        description: How the customer was found - 'order', 'email' or 'not_matched'.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['order', 'email', 'not_matched']

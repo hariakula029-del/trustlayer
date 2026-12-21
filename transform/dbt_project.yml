@@ -19,3 +19,6 @@ models:
     intermediate:
       +materialized: view     # intermediate = joins and business logic, not for end users
       +schema: intermediate
+    marts:
+      +materialized: table    # marts = final star schema, stored as real tables (fast to query)
+      +schema: marts
