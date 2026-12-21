@@ -28,9 +28,11 @@ FROM raw.orders;
 SELECT round(sum(CAST(total AS DOUBLE)), 2) AS naive_revenue
 FROM raw.orders;
 
--- Q5. Why it's wrong: revenue by currency.
-SELECT currency,
-       count(*)                                AS orders,
-       round(sum(CAST(total AS DOUBLE)), 2)    AS total_as_stored
+-- Q5. Revenue by week around September 2026 - spot anything strange?  (MESS #10)
+SELECT date_trunc('week', CAST(order_ts AS TIMESTAMP))::DATE AS week,
+       count(*)                                              AS orders,
+       round(sum(CAST(total AS DOUBLE)), 0)                  AS revenue_as_stored
 FROM raw.orders
-GROUP BY currency;
+WHERE order_ts BETWEEN '2026-08-17' AND '2026-10-05'
+GROUP BY week
+ORDER BY week;

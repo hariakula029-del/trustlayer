@@ -1,4 +1,4 @@
-# Known data issues in the raw ShopWave data
+# Known data issues in the raw BrightCart data
 
 The generator (`scripts/generate_data.py`) plants these problems on purpose so
 that the warehouse has to find and fix them. Each one is marked `MESS #n` in the code.
@@ -14,7 +14,7 @@ that the warehouse has to find and fix them. Each one is marked `MESS #n` in the
 | 7 | orders | 2% of orders reference customers that don't exist | Revenue with no customer attached |
 | 8 | order_items | 0.5% of items reference deleted products | Revenue with no category attached |
 | 9 | orders | Status spelled 8 ways (Completed, COMPLETE, Canceled...) | Completed and cancelled orders miscounted |
-| 10 | orders | Marketplace order amounts in cents (currency = USD_CENTS) | Revenue overstated by about 100x for those orders |
+| 10 | orders | One-week incident (Sep 8–14, 2026): marketplace amounts sent in cents, while currency still says USD | Revenue spikes about 10x that week and looks like growth |
 | 11 | orders | 1% of orders loaded twice | Revenue double counted |
 | 12 | payments | Timestamps in UTC; order timestamps in US Eastern | Daily revenue differs between systems near midnight |
 | 13 | payments | 3% failed attempts before the real payment | Payments overstated if failures are counted |
