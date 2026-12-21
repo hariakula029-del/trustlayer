@@ -1,7 +1,7 @@
 # TrustLayer roadmap
 
 - [x] Day 1: setup, data generator, raw warehouse, first SQL
-- [ ] Day 2: dbt staging, intermediate, star schema, SCD2 snapshot, incremental model, lineage
+- [x] Day 2: dbt staging, intermediate, star schema, SCD2 snapshot, incremental model, lineage
 - [ ] Day 3: semantic layer (KPIs), tests, Trust Score, analysis
   - [ ] Revenue waterfall: naive vs trusted revenue, step by step
   - [ ] Data incident drill (September 2026 cents incident)
