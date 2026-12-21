@@ -1,0 +1,16 @@
+# SCD Type 2 snapshot of customer accounts.
+#
+# Every time `dbt snapshot` runs, dbt compares each customer with the last
+# saved version. If a tracked column changed (they moved, or changed their
+# marketing preference), the old row is closed (dbt_valid_to is set) and a
+# new row is added. Nothing is overwritten, so we keep the full history.
+
+snapshots:
+  - name: snap_customers
+    relation: ref('stg_customers')
+    description: Full history of customer account details (SCD Type 2).
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: check
+      check_cols: [city, state, phone, is_marketing_opt_in]
