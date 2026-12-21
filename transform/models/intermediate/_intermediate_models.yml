@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: int_customer_id_map
+    description: Links every customer account to one person (oldest account with the same email).
+    columns:
+      - name: customer_id
+        description: Account ID, as used in orders.
+        data_tests:
+          - unique
+          - not_null
+      - name: person_id
+        description: ID of the person's main (oldest) account.
+        data_tests:
+          - not_null
+
+  - name: int_customers_deduplicated
+    description: One row per real person. Duplicate accounts merged.
+    columns:
+      - name: customer_id
+        description: The person's ID (their oldest account ID).
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: Unique after merging duplicate accounts.
+        data_tests:
+          - unique
+      - name: acquisition_channel
+        description: How the person found BrightCart, or 'unknown'.
+        data_tests:
+          - not_null
+
+  - name: int_order_payments
+    description: One row per order with its payments summed up.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: int_orders
+    description: >
+      One row per order with trusted dollar amounts (cents incident corrected
+      by checking against the order's items), the real person behind the
+      order, and payment totals.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_total
+        description: Trusted order total in dollars.
+        data_tests:
+          - not_null
+      - name: is_amount_in_cents
+        description: True if the source sent this order's amounts in cents.
+      - name: has_amount_mismatch
+        description: True if the subtotal still doesn't match the items after correction. Should never happen.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [false]
+                quote: false
+      - name: is_unknown_customer
+        description: True if the order points to a customer that doesn't exist in the CRM.

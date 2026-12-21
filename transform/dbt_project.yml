@@ -16,3 +16,6 @@ models:
     staging:
       +materialized: view     # staging = light cleaning, stored as views
       +schema: staging
+    intermediate:
+      +materialized: view     # intermediate = joins and business logic, not for end users
+      +schema: intermediate
