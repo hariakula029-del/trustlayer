@@ -1,0 +1,221 @@
+# BrightCart's official KPIs. ONE definition each.
+#
+# Any dashboard, notebook or AI agent that asks for "net_sales" gets exactly
+# this definition, so two teams can never report two different numbers.
+
+metrics:
+
+  # ---------------- Revenue ----------------
+  - name: net_sales
+    label: Net sales
+    description: Subtotal minus discounts for completed orders. Excludes tax, shipping, cancelled and refunded orders.
+    type: simple
+    type_params:
+      measure: net_sales
+
+  - name: completed_orders
+    label: Completed orders
+    description: Orders that were paid, shipped and not refunded.
+    type: simple
+    type_params:
+      measure: completed_order_count
+
+  - name: average_order_value
+    label: Average order value (AOV)
+    description: Net sales divided by completed orders.
+    type: ratio
+    type_params:
+      numerator: net_sales
+      denominator: completed_orders
+
+  - name: gross_margin
+    label: Gross margin
+    description: Gross profit divided by net sales, for completed orders where the product cost is known.
+    type: ratio
+    type_params:
+      numerator:
+        name: gross_profit
+      denominator:
+        name: sales_with_known_cost
+
+  - name: gross_profit
+    label: Gross profit
+    description: Sales minus product cost, completed orders with known cost.
+    type: simple
+    type_params:
+      measure: gross_profit
+
+  - name: sales_with_known_cost
+    label: Sales with known cost
+    description: Helper for gross margin.
+    type: simple
+    type_params:
+      measure: sales_with_known_cost
+
+  # ---------------- Orders and operations ----------------
+  - name: refund_rate
+    label: Refund rate
+    description: Refunded orders divided by fulfilled orders (completed + refunded).
+    type: ratio
+    type_params:
+      numerator:
+        name: refunded_orders
+      denominator:
+        name: fulfilled_orders
+
+  - name: item_refund_rate
+    label: Item refund rate
+    description: >
+      Share of product lines whose order was refunded. Use this (not refund_rate)
+      to compare product categories, because one order can contain several categories.
+    type: ratio
+    type_params:
+      numerator:
+        name: refunded_lines
+      denominator:
+        name: fulfilled_lines
+
+  - name: refunded_lines
+    label: Refunded product lines
+    type: simple
+    type_params:
+      measure: refunded_line_count
+
+  - name: fulfilled_lines
+    label: Fulfilled product lines
+    type: simple
+    type_params:
+      measure: fulfilled_line_count
+
+  - name: refunded_orders
+    label: Refunded orders
+    type: simple
+    type_params:
+      measure: refunded_order_count
+
+  - name: fulfilled_orders
+    label: Fulfilled orders
+    type: simple
+    type_params:
+      measure: fulfilled_order_count
+
+  - name: late_delivery_rate
+    label: Late delivery rate
+    description: Orders delivered after the promised date, divided by delivered orders.
+    type: ratio
+    type_params:
+      numerator:
+        name: late_deliveries
+      denominator:
+        name: delivered_orders
+
+  - name: late_deliveries
+    label: Late deliveries
+    type: simple
+    type_params:
+      measure: late_delivery_count
+
+  - name: delivered_orders
+    label: Delivered orders
+    type: simple
+    type_params:
+      measure: delivered_order_count
+
+  # ---------------- Customers and marketing ----------------
+  - name: new_customers
+    label: New customers
+    description: People who signed up, by signup date and acquisition channel.
+    type: simple
+    type_params:
+      measure: new_customers
+
+  - name: marketing_spend
+    label: Marketing spend
+    description: Ad spend across Google, Meta, TikTok and email.
+    type: simple
+    type_params:
+      measure: marketing_spend
+
+  - name: new_paid_customers
+    label: New paid customers
+    description: New customers who came from a paid channel.
+    type: simple
+    type_params:
+      measure: new_paid_customers
+
+  - name: customer_acquisition_cost
+    label: Customer acquisition cost (CAC)
+    description: Marketing spend divided by new customers from paid channels.
+    type: ratio
+    type_params:
+      numerator:
+        name: marketing_spend
+      denominator:
+        name: new_paid_customers
+
+  - name: repeat_purchase_rate
+    label: Repeat purchase rate
+    description: Share of customers with at least one order who ordered again.
+    type: ratio
+    type_params:
+      numerator:
+        name: repeat_customers
+      denominator:
+        name: customers_with_orders
+
+  - name: repeat_customers
+    label: Repeat customers
+    type: simple
+    type_params:
+      measure: repeat_customers
+
+  - name: customers_with_orders
+    label: Customers with orders
+    type: simple
+    type_params:
+      measure: customers_with_orders
+
+  - name: customer_lifetime_value
+    label: Customer lifetime value (LTV)
+    description: Average lifetime net sales per customer with at least one order.
+    type: ratio
+    type_params:
+      numerator:
+        name: lifetime_net_sales
+      denominator:
+        name: customers_with_orders
+
+  - name: lifetime_net_sales
+    label: Lifetime net sales
+    type: simple
+    type_params:
+      measure: lifetime_net_sales_total
+
+  # ---------------- Support ----------------
+  - name: support_tickets
+    label: Support tickets
+    type: simple
+    type_params:
+      measure: ticket_count
+
+  - name: average_satisfaction
+    label: Average satisfaction (CSAT)
+    description: Average 1-5 survey score, among tickets that got an answer.
+    type: ratio
+    type_params:
+      numerator:
+        name: satisfaction_score_sum
+      denominator:
+        name: satisfaction_responses
+
+  - name: satisfaction_score_sum
+    label: Satisfaction score sum
+    type: simple
+    type_params:
+      measure: satisfaction_score_total
+
+  - name: satisfaction_responses
+    label: Satisfaction responses
+    type: simple
+    type_params:
+      measure: satisfaction_responses

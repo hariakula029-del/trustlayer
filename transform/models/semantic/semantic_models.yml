@@ -1,0 +1,213 @@
+# Semantic models: describe the star schema in business terms.
+#
+#   entities   = the keys that connect tables (order, customer, product)
+#   dimensions = what you can group or filter by (channel, category, month)
+#   measures   = the raw numbers that metrics are built from (sums, counts)
+#
+# MetricFlow uses the entities to write the joins by itself, so every
+# question about "net sales by category" uses the SAME logic.
+
+semantic_models:
+
+  - name: orders
+    description: One row per order.
+    model: ref('fct_orders')
+    defaults:
+      agg_time_dimension: order_date
+    entities:
+      - name: order
+        type: primary
+        expr: order_id
+      - name: customer
+        type: foreign
+        expr: customer_id
+    dimensions:
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: order_status
+        type: categorical
+      - name: sales_channel
+        type: categorical
+      - name: is_first_order
+        type: categorical
+      - name: is_delivered_late
+        type: categorical
+    measures:
+      - name: net_sales
+        description: Subtotal minus discount, completed orders only.
+        agg: sum
+      - name: order_count
+        description: All orders placed, any status.
+        agg: count
+        expr: order_id
+      - name: completed_order_count
+        agg: sum
+        expr: case when order_status = 'completed' then 1 else 0 end
+      - name: refunded_order_count
+        agg: sum
+        expr: case when order_status = 'refunded' then 1 else 0 end
+      - name: fulfilled_order_count
+        description: Orders that were paid and shipped (completed or later refunded).
+        agg: sum
+        expr: case when order_status in ('completed', 'refunded') then 1 else 0 end
+      - name: late_delivery_count
+        agg: sum
+        expr: case when is_delivered_late then 1 else 0 end
+      - name: delivered_order_count
+        agg: sum
+        expr: case when delivered_at is not null then 1 else 0 end
+      - name: discount_amount
+        agg: sum
+        expr: case when order_status = 'completed' then discount else 0 end
+
+  - name: order_items
+    description: One row per product line in an order.
+    model: ref('fct_order_items')
+    defaults:
+      agg_time_dimension: order_date
+    entities:
+      - name: order_item
+        type: primary
+        expr: order_item_id
+      - name: order
+        type: foreign
+        expr: order_id
+      - name: product
+        type: foreign
+        expr: product_id
+    dimensions:
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: sales_with_known_cost
+        description: Line amounts of completed orders where the product cost is known.
+        agg: sum
+        expr: case when order_status = 'completed' and line_cost is not null then line_amount end
+      - name: gross_profit
+        description: Line amount minus product cost, completed orders with known cost.
+        agg: sum
+        expr: case when order_status = 'completed' then line_gross_profit end
+      - name: refunded_line_count
+        description: Product lines in refunded orders.
+        agg: sum
+        expr: case when order_status = 'refunded' then 1 else 0 end
+      - name: fulfilled_line_count
+        description: Product lines in completed or refunded orders.
+        agg: sum
+        expr: case when order_status in ('completed', 'refunded') then 1 else 0 end
+
+  - name: products
+    description: One row per product.
+    model: ref('dim_products')
+    entities:
+      - name: product
+        type: primary
+        expr: product_id
+    dimensions:
+      - name: category
+        type: categorical
+
+  - name: customers
+    description: One row per real person.
+    model: ref('dim_customers')
+    defaults:
+      agg_time_dimension: signup_date
+    entities:
+      - name: customer
+        type: primary
+        expr: customer_id
+    dimensions:
+      - name: signup_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: acquisition_channel
+        type: categorical
+      - name: first_order_was_late
+        type: categorical
+      - name: first_order_discount_rate
+        type: categorical
+      - name: is_repeat_customer
+        type: categorical
+    measures:
+      - name: customers_with_orders
+        description: People who placed at least one order.
+        agg: sum
+        expr: case when total_orders > 0 then 1 else 0 end
+      - name: repeat_customers
+        description: People who placed more than one order.
+        agg: sum
+        expr: case when is_repeat_customer then 1 else 0 end
+      - name: lifetime_net_sales_total
+        agg: sum
+        expr: lifetime_net_sales
+
+  - name: acquisition
+    description: One row per day per acquisition channel.
+    model: ref('fct_acquisition_daily')
+    defaults:
+      agg_time_dimension: activity_date
+    entities:
+      - name: acquisition_day
+        type: primary
+        expr: acquisition_day_id
+    dimensions:
+      - name: activity_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: channel
+        type: categorical
+      - name: is_paid_channel
+        type: categorical
+    measures:
+      - name: marketing_spend
+        agg: sum
+        expr: spend
+      - name: new_customers
+        agg: sum
+      - name: new_paid_customers
+        agg: sum
+        expr: case when is_paid_channel then new_customers else 0 end
+
+  - name: support_tickets
+    description: One row per support ticket.
+    model: ref('fct_support_tickets')
+    defaults:
+      agg_time_dimension: created_date
+    entities:
+      - name: ticket
+        type: primary
+        expr: ticket_id
+      - name: customer
+        type: foreign
+        expr: customer_id
+    dimensions:
+      - name: created_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: reason
+        type: categorical
+      - name: priority
+        type: categorical
+    measures:
+      - name: ticket_count
+        agg: count
+        expr: ticket_id
+      - name: satisfaction_score_total
+        agg: sum
+        expr: satisfaction_score
+      - name: satisfaction_responses
+        agg: count
+        expr: satisfaction_score
+      - name: resolution_hours_total
+        agg: sum
+        expr: resolution_hours
+      - name: resolved_with_valid_time
+        agg: count
+        expr: resolution_hours
