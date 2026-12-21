@@ -5,7 +5,7 @@
 - [ ] Day 3: semantic layer (KPIs), tests, Trust Score, analysis
   - [x] Revenue waterfall: naive vs trusted revenue, step by step
   - [x] Data incident drill (September 2026 cents incident)
-  - [ ] Plain-English KPI dictionary
+  - [x] Plain-English KPI dictionary
 - [ ] Day 4: Tableau dashboards, two AI analysts, accuracy benchmark
   - [ ] Trust-aware AI analyst that warns on low-trust numbers
 - [ ] Day 5: results, Streamlit demo, README, interview prep
