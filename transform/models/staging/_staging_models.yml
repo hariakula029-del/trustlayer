@@ -38,3 +38,149 @@ models:
           - not_null
       - name: is_delivered_late
         description: True if delivered after the promised date. Null if not delivered yet or cancelled.
+
+  - name: stg_customers
+    description: >
+      One clean row per customer ACCOUNT from the CRM. Country, dates and
+      emails standardized. Duplicate accounts of the same person are still
+      here; they are merged in int_customers_deduplicated.
+    columns:
+      - name: customer_id
+        description: Unique customer account ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: email
+        description: Lowercase, trimmed email. Not unique - some people have two accounts.
+        data_tests:
+          - not_null
+      - name: country
+        description: Always 'US' after cleaning.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['US']
+      - name: signup_date
+        description: Date the account was created (both source formats parsed).
+        data_tests:
+          - not_null
+      - name: acquisition_channel
+        description: How the customer found BrightCart. Null when the CRM didn't record it.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['google_ads', 'meta_ads', 'tiktok_ads', 'email', 'organic', 'referral']
+
+  - name: stg_products
+    description: One clean row per product, with categories standardized.
+    columns:
+      - name: product_id
+        description: Unique product ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: category
+        description: One of 7 standard categories.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Electronics', 'Home & Kitchen', 'Beauty', 'Clothing', 'Sports', 'Toys', 'Books']
+      - name: unit_cost
+        description: What BrightCart pays for one unit. Missing for some products (known issue).
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: stg_order_items
+    description: One clean row per product line in an order.
+    columns:
+      - name: order_item_id
+        description: Unique order line ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The order this line belongs to.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        description: The product bought. A few point to products deleted from the catalog (known issue).
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+              config:
+                severity: warn
+
+  - name: stg_payments
+    description: >
+      One row per payment attempt or refund. net_amount is signed:
+      positive for money received, negative for refunds, 0 for failed,
+      voided or pending attempts.
+    columns:
+      - name: payment_id
+        description: Unique payment ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The order being paid for.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: payment_status
+        description: succeeded, refunded, failed, voided or pending.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['succeeded', 'refunded', 'failed', 'voided', 'pending']
+
+  - name: stg_marketing_spend
+    description: One row per paid channel per day, with Meta's re-sent rows removed.
+    columns:
+      - name: spend_id
+        description: Date and channel combined; unique.
+        data_tests:
+          - unique
+          - not_null
+      - name: channel
+        description: google_ads, meta_ads, tiktok_ads or email.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['google_ads', 'meta_ads', 'tiktok_ads', 'email']
+
+  - name: stg_support_tickets
+    description: One clean row per help desk ticket.
+    columns:
+      - name: ticket_id
+        description: Unique ticket ID.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_email
+        description: Lowercase email of the customer. The help desk has no customer ID.
+        data_tests:
+          - not_null
+      - name: reason
+        description: Why the customer contacted support.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['late_delivery', 'refund_request', 'damaged_item', 'wrong_item', 'account_issue', 'other']
+      - name: satisfaction_score
+        description: 1 (very unhappy) to 5 (very happy). Null if the survey wasn't answered.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: resolution_hours
+        description: Hours from creation to resolution. Null if open or if the timestamps are invalid.
