@@ -1,0 +1,40 @@
+# Runs on every push: rebuilds the warehouse from scratch and runs every dbt test.
+# If a model breaks or a data test fails, the badge in the README turns red.
+name: dbt tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: pip install -r requirements.txt
+
+      - name: Generate BrightCart data (fixed seed, same data every run)
+        run: python scripts/generate_data.py
+
+      - name: Load raw data into DuckDB
+        run: |
+          mkdir -p warehouse
+          python scripts/load_raw.py
+
+      # Olist (real data) is excluded: its license keeps the CSVs out of the repo.
+      - name: Build models and run all tests
+        working-directory: transform
+        run: >
+          dbt build
+          --exclude path:models/olist olist_kpi_trust_rules assert_olist_revenue_waterfall_adds_up
+
+      - name: Validate the semantic layer (metrics)
+        working-directory: transform
+        run: mf validate-configs
