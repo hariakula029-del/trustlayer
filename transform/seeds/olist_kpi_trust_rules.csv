@@ -1,0 +1,17 @@
+metric_name,metric_label,check_id,weight,why_it_matters
+net_sales,Net sales,O01,5,Orders with no items have no value so their sales are missing
+net_sales,Net sales,O02,2,When payments and item prices disagree the revenue may be wrong
+net_sales,Net sales,O11,1,Orders still in progress are not counted yet
+net_sales,Net sales,O10,0.25,Days with no orders at all suggest gaps in the feed so totals may be too low
+gross_bookings,Gross bookings,O01,5,Orders with no items have no value
+gross_bookings,Gross bookings,O10,0.25,Days with no orders suggest gaps in the feed
+delivered_orders,Delivered orders,O06,1,Cancelled orders that were delivered have a wrong status
+delivered_orders,Delivered orders,O10,0.25,Days with no orders suggest gaps in the feed
+average_order_value,Average order value (AOV),O01,5,Built on net sales
+average_order_value,Average order value (AOV),O02,2,Built on net sales
+late_delivery_rate,Late delivery rate,O05,5,Delivered orders with no delivery date cannot be judged late or on time
+late_delivery_rate,Late delivery rate,O04,2,Delivered-before-approval means the timestamps themselves are wrong
+late_delivery_rate,Late delivery rate,O03,1,Shipped-before-approval timestamps make delivery times unreliable
+average_review_score,Average review score,O08,2,Orders reviewed twice - only the latest review is used
+repeat_purchase_rate,Repeat purchase rate,O09,1,Repeat customers depend on Olist matching customer IDs to real people
+sales_by_category,Sales by category,O07,5,Sales with no category cannot be assigned to any category

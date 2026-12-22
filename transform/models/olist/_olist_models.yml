@@ -38,3 +38,14 @@ models:
     columns:
       - name: check_id
         data_tests: [unique, not_null]
+
+  - name: olist_kpi_trust_scores
+    description: One Trust Score (0-100) per Olist KPI, same method as kpi_trust_scores.
+    columns:
+      - name: metric_name
+        data_tests: [unique, not_null]
+      - name: trust_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['High', 'Medium', 'Low']
