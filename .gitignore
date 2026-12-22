@@ -11,3 +11,5 @@ dbt_packages/
 .user.yml
 tableau/data/
 data/olist/
+# Tableau lock/recovery files
+*.twbr
