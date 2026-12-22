@@ -30,10 +30,23 @@ EXPORTS = {
     "dim_date": "select * from marts.dim_date",
     "fct_acquisition_daily": "select * from marts.fct_acquisition_daily",
     "fct_support_tickets": "select * from marts.fct_support_tickets",
-    # Trust layer
-    "kpi_trust_scores": "select * exclude (scored_at) from trust.kpi_trust_scores",
-    "dq_checks": "select * exclude (checked_at) from trust.dq_checks",
-    "revenue_waterfall": "select * from trust.revenue_waterfall",
+    # Trust layer: BrightCart (fake) and Olist (real) in the same files, with a
+    # "dataset" column, so one Tableau dashboard can switch between them.
+    "kpi_trust_scores": """
+        select 'BrightCart' as dataset, * exclude (scored_at) from trust.kpi_trust_scores
+        union all by name
+        select 'Olist' as dataset, * exclude (scored_at) from olist_trust.olist_kpi_trust_scores
+    """,
+    "dq_checks": """
+        select 'BrightCart' as dataset, * exclude (checked_at) from trust.dq_checks
+        union all by name
+        select 'Olist' as dataset, * exclude (checked_at) from olist_trust.olist_dq_checks
+    """,
+    "revenue_waterfall": """
+        select 'BrightCart' as dataset, * from trust.revenue_waterfall
+        union all by name
+        select 'Olist' as dataset, * from olist_trust.olist_revenue_waterfall
+    """,
 }
 
 
