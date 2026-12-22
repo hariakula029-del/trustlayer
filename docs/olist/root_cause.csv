@@ -1,0 +1,24 @@
+kpi,layer,alert_type,start,end,alert_days,worst_change_pct,verdict,explanation,context
+order_feed,raw,missing,2016-09-06,2016-10-01,24,,DATA PROBLEM,"no orders at all on 24 day(s) in this period; a live marketplace almost never sells nothing, so the feed most likely lost these orders - ask the source before trusting totals for this period",
+order_feed,raw,missing,2016-10-11,2017-01-04,84,,DATA PROBLEM,"no orders at all on 84 day(s) in this period; a live marketplace almost never sells nothing, so the feed most likely lost these orders - ask the source before trusting totals for this period",
+naive_revenue,raw,spike,2017-01-26,2017-01-27,2,396.1,BUSINESS CHANGE,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.2x); broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2017-01-26,2017-01-27,2,457.9,BUSINESS CHANGE,"lasted 2 alert days; broad: no single segment explains it, every part of the business moved",
+late_delivery_rate,trusted,spike,2017-06-12,2017-06-14,2,259.5,BUSINESS CHANGE,"lasted 2 alert days; broad: no single segment explains it, every part of the business moved",
+net_sales,trusted,spike,2017-11-20,2017-11-20,1,102.2,BUSINESS CHANGE,"a known calendar event (Black Friday week); broad: no single segment explains it, every part of the business moved",Black Friday week
+naive_revenue,raw,spike,2017-11-20,2017-11-20,1,95.7,BUSINESS CHANGE,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.2x); broad: no single segment explains it, every part of the business moved",Black Friday week
+late_delivery_rate,trusted,spike,2017-11-21,2017-11-21,1,242.5,BUSINESS CHANGE,"a known calendar event (Black Friday week); broad: no single segment explains it, every part of the business moved",Black Friday week
+net_sales,trusted,spike,2017-11-23,2017-11-28,5,561.8,BUSINESS CHANGE,"lasted 5 alert days; broad: no single segment explains it, every part of the business moved",Black Friday week
+naive_revenue,raw,spike,2017-11-23,2017-11-27,5,562.3,BUSINESS CHANGE,"not a data problem: trusted net sales moved together with raw revenue (ratio 1.2x, normally 1.2x); broad: no single segment explains it, every part of the business moved",Black Friday week
+completed_orders,trusted,spike,2017-11-24,2017-11-28,5,625.9,BUSINESS CHANGE,"lasted 5 alert days; broad: no single segment explains it, every part of the business moved",Black Friday week
+late_delivery_rate,trusted,spike,2017-11-25,2017-11-25,1,281.3,BUSINESS CHANGE,"a known calendar event (Black Friday week); broad: no single segment explains it, every part of the business moved",Black Friday week
+late_delivery_rate,trusted,spike,2018-05-17,2018-05-17,1,237.7,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+late_delivery_rate,trusted,spike,2018-07-09,2018-07-15,6,590.3,BUSINESS CHANGE,lasted 6 alert days; driven by customer state = SP (61% of the change; usually 24% of the total),
+late_delivery_rate,trusted,spike,2018-07-30,2018-07-30,1,305.8,ONE-DAY BLIP,"a single unusual day, probably normal variation; driven by customer state = SP (87% of the change; usually 43% of the total)",
+late_delivery_rate,trusted,spike,2018-08-02,2018-08-02,1,271.5,ONE-DAY BLIP,"a single unusual day, probably normal variation; broad: no single segment explains it, every part of the business moved",
+average_review_score,trusted,drop,2018-08-30,2018-08-30,1,35.7,THIN DATA,"only 4 orders per day (normally 221); too few orders to judge, so treat this number as noise",
+order_feed,raw,missing,2018-09-01,2018-09-09,7,,DATA PROBLEM,"no orders at all on 7 day(s) in this period; a live marketplace almost never sells nothing, so the feed most likely lost these orders - ask the source before trusting totals for this period",
+average_review_score,trusted,drop,2018-09-03,2018-09-03,1,65.2,THIN DATA,"only 4 orders per day (normally 195); too few orders to judge, so treat this number as noise",
+average_review_score,trusted,drop,2018-09-10,2018-09-13,4,77.2,THIN DATA,"only 1 orders per day (normally 147); too few orders to judge, so treat this number as noise",
+order_feed,raw,missing,2018-09-14,2018-09-24,9,,DATA PROBLEM,"no orders at all on 9 day(s) in this period; a live marketplace almost never sells nothing, so the feed most likely lost these orders - ask the source before trusting totals for this period",
+average_review_score,trusted,drop,2018-09-17,2018-09-17,1,53.5,THIN DATA,"only 1 orders per day (normally 67); too few orders to judge, so treat this number as noise",
+order_feed,raw,missing,2018-09-27,2018-10-15,16,,DATA PROBLEM,"no orders at all on 16 day(s) in this period; a live marketplace almost never sells nothing, so the feed most likely lost these orders - ask the source before trusting totals for this period",

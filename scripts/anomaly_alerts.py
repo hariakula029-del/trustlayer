@@ -20,14 +20,17 @@ An alert in "raw" only usually means a DATA problem; an alert in "trusted" means
 the official number really moved (the root-cause step looks into which one).
 
 The detector itself (detect_spikes, detect_missing) knows nothing about BrightCart:
-it takes any daily series, so the same code runs on the real Olist data later.
+it takes any daily series, so the same code runs on the fake BrightCart data
+(where we know the answers) and on the real Olist data.
 
 Run:
-  python scripts/anomaly_alerts.py
+  python scripts/anomaly_alerts.py                    BrightCart (fake, planted problems)
+  python scripts/anomaly_alerts.py --dataset olist    Olist (real)
 Output:
-  docs/anomaly_alerts.csv
+  docs/anomaly_alerts.csv  or  docs/olist/anomaly_alerts.csv
 """
 
+import argparse
 import subprocess
 import sys
 import tempfile
@@ -39,7 +42,10 @@ import pandas as pd
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_DIR / "warehouse" / "trustlayer.duckdb"
-OUT_PATH = PROJECT_DIR / "docs" / "anomaly_alerts.csv"
+OUT_PATHS = {
+    "brightcart": PROJECT_DIR / "docs" / "anomaly_alerts.csv",
+    "olist": PROJECT_DIR / "docs" / "olist" / "anomaly_alerts.csv",
+}
 
 WINDOW_DAYS = 28      # how many past days define "normal"
 MIN_SCORE = 4.0       # how many "wobbles" away counts as unusual
@@ -49,13 +55,17 @@ MIN_CHANGE = 0.25     # and at least 25% off normal, so tiny wobbles never alert
 # ---------------------------------------------------------------
 # 1. The detector (works on any daily series)
 # ---------------------------------------------------------------
-def detect_spikes(values: pd.Series) -> pd.DataFrame:
-    """values: one number per day (index = date). Returns one row per alert."""
+def detect_spikes(values: pd.Series, min_days: int = WINDOW_DAYS) -> pd.DataFrame:
+    """
+    values: one number per day (index = date). Returns one row per alert.
+    min_days: how many of the 28 past days must have data before we judge a day
+    (real data has gaps, so Olist allows a few empty days in the window).
+    """
     values = values.sort_index()  # rolling windows need the days in order
     past = values.shift(1)  # only days BEFORE today
-    normal = past.rolling(WINDOW_DAYS, min_periods=WINDOW_DAYS).median()
-    wobble = past.rolling(WINDOW_DAYS, min_periods=WINDOW_DAYS).apply(
-        lambda w: np.median(np.abs(w - np.median(w))), raw=True
+    normal = past.rolling(WINDOW_DAYS, min_periods=min_days).median()
+    wobble = past.rolling(WINDOW_DAYS, min_periods=min_days).apply(
+        lambda w: np.nanmedian(np.abs(w - np.nanmedian(w))), raw=True
     ) * 1.4826  # scales the MAD so it is comparable to a standard deviation
     score = (values - normal) / wobble.replace(0, np.nan)
     change = (values - normal) / normal.replace(0, np.nan)
@@ -137,7 +147,62 @@ def brightcart_alerts() -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------
-# 3. Proof it works: did we catch what we planted?
+# 3. Olist (real data): daily KPIs from the trusted dbt marts
+# ---------------------------------------------------------------
+OLIST_KPIS = ["net_sales", "completed_orders", "late_delivery_rate", "average_review_score"]
+OLIST_MIN_DAYS = 14   # judge a day once at least 14 of the past 28 days have orders
+
+
+def olist_alerts() -> pd.DataFrame:
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        # trusted: the definitions live in the dbt mart olist_fct_orders
+        trusted = con.sql("""
+            select
+                order_date                                                    as date,
+                cast(sum(net_sales) as double)                                as net_sales,
+                count(*) filter (where status_group = 'completed')            as completed_orders,
+                avg(cast(is_delivered_late as int))
+                    filter (where status_group = 'completed' and is_delivered) as late_delivery_rate,
+                avg(review_score)                                             as average_review_score
+            from olist_marts.olist_fct_orders
+            group by 1
+        """).df()
+        # raw: a careless dashboard adds up every payment, whatever the order status
+        naive = con.sql("""
+            select cast(o.order_purchase_timestamp as date) as date,
+                   sum(cast(p.payment_value as double))    as value
+            from olist_raw.orders as o
+            join olist_raw.order_payments as p using (order_id)
+            group by 1
+        """).df()
+        feed = con.sql("""
+            select cast(order_purchase_timestamp as date) as date, count(*) as value
+            from olist_raw.orders group by 1
+        """).df()
+
+    trusted = trusted.set_index(pd.to_datetime(trusted["date"])).drop(columns="date").sort_index()
+    all_days = pd.date_range(trusted.index.min(), trusted.index.max(), freq="D")
+    trusted = trusted.reindex(all_days)   # days with no orders stay empty (NaN), not 0
+    naive = naive.set_index(pd.to_datetime(naive["date"]))["value"].reindex(all_days)
+    feed = feed.set_index(pd.to_datetime(feed["date"]))["value"]
+
+    found = [detect_spikes(trusted[kpi], OLIST_MIN_DAYS).assign(kpi=kpi, layer="trusted") for kpi in OLIST_KPIS]
+    found.append(detect_spikes(naive, OLIST_MIN_DAYS).assign(kpi="naive_revenue", layer="raw"))
+    found.append(detect_missing(feed, all_days).assign(kpi="order_feed", layer="raw"))
+
+    alerts = pd.concat(found, ignore_index=True)
+    columns = ["date", "kpi", "layer", "alert_type", "actual", "normal", "low", "high", "change_pct", "score"]
+    return alerts[columns].sort_values(["date", "kpi"]).reset_index(drop=True)
+
+
+# Real data has no answer key. We can only sanity-check one famous real event.
+KNOWN_EVENTS = [
+    ("Black Friday, Nov 24, 2017 (public calendar event)", "net_sales", "2017-11-24", "2017-11-24"),
+]
+
+
+# ---------------------------------------------------------------
+# 4. Proof it works: did we catch what we planted?
 # ---------------------------------------------------------------
 # These problems were put into the fake data ON PURPOSE (scripts/generate_data.py),
 # so we know exactly which days the alerts SHOULD find.
@@ -149,9 +214,9 @@ PLANTED = [
 ]
 
 
-def check_planted(alerts: pd.DataFrame) -> None:
-    print("\nDid the alerts catch the problems we planted?")
-    for label, kpi, start, end in PLANTED:
+def check_events(alerts: pd.DataFrame, events: list, question: str) -> None:
+    print(f"\n{question}")
+    for label, kpi, start, end in events:
         days = pd.date_range(start, end, freq="D")
         hits = alerts[(alerts["kpi"] == kpi) & alerts["date"].isin(days)]
         status = "caught" if len(hits) else "MISSED"
@@ -160,19 +225,27 @@ def check_planted(alerts: pd.DataFrame) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dataset", choices=OUT_PATHS, default="brightcart")
+    dataset = parser.parse_args().dataset
+    out_path = OUT_PATHS[dataset]
+
     try:
-        alerts = brightcart_alerts()
+        alerts = brightcart_alerts() if dataset == "brightcart" else olist_alerts()
     except subprocess.CalledProcessError as error:
         sys.exit(f"MetricFlow query failed:\n{error.stderr}")
 
-    OUT_PATH.parent.mkdir(exist_ok=True)
-    alerts.round({"actual": 4, "normal": 4, "low": 4, "high": 4, "change_pct": 1, "score": 1}).to_csv(OUT_PATH, index=False)
+    out_path.parent.mkdir(exist_ok=True)
+    alerts.round({"actual": 4, "normal": 4, "low": 4, "high": 4, "change_pct": 1, "score": 1}).to_csv(out_path, index=False)
 
-    print(f"{len(alerts)} alerts found\n")
+    print(f"{dataset}: {len(alerts)} alerts found\n")
     summary = alerts.groupby(["layer", "kpi", "alert_type"]).size().rename("alert_days")
     print(summary.to_string())
-    check_planted(alerts)
-    print(f"\nSaved {OUT_PATH.parent.name}/{OUT_PATH.name}")
+    if dataset == "brightcart":
+        check_events(alerts, PLANTED, "Did the alerts catch the problems we planted?")
+    else:
+        check_events(alerts, KNOWN_EVENTS, "Real data has no answer key. Sanity check on a famous real event:")
+    print(f"\nSaved {out_path.relative_to(PROJECT_DIR)}")
 
 
 if __name__ == "__main__":

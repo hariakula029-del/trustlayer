@@ -18,13 +18,18 @@ Steps:
       -> "driven by <segment>"
     - otherwise -> "broad: every segment moved" (a business-wide change)
 
-Run:
-  python scripts/anomaly_alerts.py    <- first, makes docs/anomaly_alerts.csv
-  python scripts/root_cause.py
+Two more checks matter on real data:
+  e. Thin data?        Very few orders that day, too few to judge     -> THIN DATA
+  f. Known event?      One unusual day on a known calendar event       -> BUSINESS CHANGE
+
+Run (after anomaly_alerts.py with the same --dataset):
+  python scripts/root_cause.py                    BrightCart (fake)
+  python scripts/root_cause.py --dataset olist    Olist (real)
 Output:
-  docs/root_cause.csv
+  docs/root_cause.csv  or  docs/olist/root_cause.csv
 """
 
+import argparse
 import subprocess
 import sys
 import tempfile
@@ -35,8 +40,7 @@ import pandas as pd
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = PROJECT_DIR / "warehouse" / "trustlayer.duckdb"
-ALERTS_PATH = PROJECT_DIR / "docs" / "anomaly_alerts.csv"
-OUT_PATH = PROJECT_DIR / "docs" / "root_cause.csv"
+DOCS = {"brightcart": PROJECT_DIR / "docs", "olist": PROJECT_DIR / "docs" / "olist"}
 
 BASELINE_DAYS = 28          # "normal" = the 28 days before the incident
 MAX_GAP_DAYS = 2            # alert days this close together are one incident
@@ -45,6 +49,7 @@ DRIVER_LIFT = 0.25          # ... and at least 25 points more than its usual sha
 RATIO_CHANGE = 0.25         # raw/trusted ratio moved 25%+ -> the raw feed is off
 RECENT_DAYS = 7             # incidents in the last 7 days of data may not be settled
 PENDING_LIFT = 3.0          # pending orders at 3x their usual share -> not settled
+MIN_DAILY_ORDERS = 20       # fewer orders per day than this -> too few to judge
 
 
 # ---------------------------------------------------------------
@@ -134,8 +139,14 @@ ORDER_DIMENSIONS = {
 }
 SPEND_DIMENSIONS = {"ad channel": "acquisition_day__channel"}
 
-# Calendar context we know about (shown next to the verdict, never used to decide it)
-EVENTS = [("holiday season", "11-15", "12-31")]
+# Calendar events we know about: (name, first day, last day)
+BRIGHTCART_EVENTS = [
+    ("holiday season", "2025-11-15", "2025-12-31"),
+    ("holiday season", "2026-11-15", "2026-12-31"),
+]
+OLIST_EVENTS = [
+    ("Black Friday week", "2017-11-20", "2017-11-28"),   # Black Friday was Nov 24, 2017
+]
 
 
 def mf_daily(metrics: list, dimension: str) -> pd.DataFrame:
@@ -167,7 +178,7 @@ def brightcart_segments() -> dict:
 
 
 def brightcart_raw(con) -> dict:
-    """Raw revenue by channel, trusted net sales, and the order status mix, per day."""
+    """Raw revenue by channel, trusted net sales, the order status mix and volume, per day."""
     raw_by_channel = con.sql("""
         select cast(order_ts as date) as date, channel as segment, sum(cast(total as double)) as value
         from raw.orders group by all
@@ -186,55 +197,130 @@ def brightcart_raw(con) -> dict:
         return df.pivot_table(index="date", columns="segment", values="value", aggfunc="sum").fillna(0)
 
     trusted_sales["date"] = pd.to_datetime(trusted_sales["date"])
+    mix = to_table(status_mix)
     return {
-        "raw_by_channel": to_table(raw_by_channel),
+        "raw_by_segment": to_table(raw_by_channel),
+        "raw_label": "raw channel",
         "trusted_sales": trusted_sales.set_index("date")["value"].astype(float),
-        "status_mix": to_table(status_mix),
+        "status_mix": mix,
+        "pending_status": "pending",
+        "daily_orders": mix.sum(axis=1),
+        "events": BRIGHTCART_EVENTS,
+    }
+
+
+def brightcart_context() -> dict:
+    segments = brightcart_segments()  # MetricFlow first: it opens the database itself
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        context = brightcart_raw(con)
+    context["segments"] = segments
+    return context
+
+
+def pivot(df: pd.DataFrame) -> pd.DataFrame:
+    """Long rows (date, segment, value) -> table of days x segments."""
+    df["date"] = pd.to_datetime(df["date"])
+    return df.pivot_table(index="date", columns="segment", values="value", aggfunc="sum").fillna(0)
+
+
+def olist_context() -> dict:
+    """The same pieces for the real Olist data, from the dbt marts and raw tables."""
+    q = {
+        # who drove net sales / orders / late deliveries
+        "sales_state": """select order_date as date, customer_state as segment, sum(net_sales) as value
+                          from olist_marts.olist_fct_orders group by all""",
+        "sales_category": """select order_date as date, category as segment, sum(price) as value
+                             from olist_marts.olist_fct_order_items where status_group = 'completed' group by all""",
+        "orders_state": """select order_date as date, customer_state as segment, count(*) as value
+                           from olist_marts.olist_fct_orders where status_group = 'completed' group by all""",
+        "late_state": """select order_date as date, customer_state as segment, count(*) as value
+                         from olist_marts.olist_fct_orders where is_delivered_late group by all""",
+        "late_seller": """select order_date as date, seller_state as segment, count(distinct order_id) as value
+                          from olist_marts.olist_fct_order_items where is_delivered_late group by all""",
+        "low_reviews_state": """select order_date as date, customer_state as segment, count(*) as value
+                                from olist_marts.olist_fct_orders where review_score <= 2 group by all""",
+        # raw vs trusted
+        "raw_by_payment": """select cast(o.order_purchase_timestamp as date) as date, p.payment_type as segment,
+                                    sum(cast(p.payment_value as double)) as value
+                             from olist_raw.orders as o join olist_raw.order_payments as p using (order_id)
+                             group by all""",
+        "trusted_sales": """select order_date as date, 'all' as segment, sum(net_sales) as value
+                            from olist_marts.olist_fct_orders group by all""",
+        "status_mix": """select order_date as date, status_group as segment, count(*) as value
+                         from olist_marts.olist_fct_orders group by all""",
+    }
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        t = {name: pivot(con.sql(sql).df()) for name, sql in q.items()}
+    return {
+        "segments": {
+            "net_sales": {"customer state": t["sales_state"], "category": t["sales_category"]},
+            "completed_orders": {"customer state": t["orders_state"]},
+            "late_delivery_rate": {"customer state": t["late_state"], "seller state": t["late_seller"]},
+            "average_review_score": {"customer state (1-2 star reviews)": t["low_reviews_state"]},
+        },
+        "raw_by_segment": t["raw_by_payment"],
+        "raw_label": "payment type",
+        "trusted_sales": t["trusted_sales"]["all"].astype(float),
+        "status_mix": t["status_mix"],
+        "pending_status": "in_progress",
+        "daily_orders": t["status_mix"].sum(axis=1),
+        "events": OLIST_EVENTS,
     }
 
 
 # ---------------------------------------------------------------
 # 3. The verdict for one incident
 # ---------------------------------------------------------------
-def event_context(start, end) -> str:
-    names = []
-    for name, first, last in EVENTS:
-        for year in {start.year, end.year}:
-            if start <= pd.Timestamp(f"{year}-{last}") and end >= pd.Timestamp(f"{year}-{first}"):
-                names.append(name)
+def event_context(start, end, events) -> str:
+    names = [name for name, first, last in events
+             if start <= pd.Timestamp(last) and end >= pd.Timestamp(first)]
     return ", ".join(sorted(set(names)))
 
 
-def judge(incident, segments, raw, data_end) -> tuple:
+def judge(incident, ctx, data_end) -> tuple:
     start, end, kpi = incident["start"], incident["end"], incident["kpi"]
+    segments, raw = ctx["segments"], ctx
 
     # a. Missing data
     if incident["alert_type"] == "missing":
+        if kpi == "order_feed":
+            return ("DATA PROBLEM", f"no orders at all on {incident['alert_days']} day(s) in this period; "
+                                    f"a live marketplace almost never sells nothing, so the feed most likely "
+                                    f"lost these orders - ask the source before trusting totals for this period")
         feed = kpi.replace("spend_feed_", "")
         return ("DATA PROBLEM", f"the {feed} feed sent no rows for {incident['alert_days']} day(s); "
                                 f"the trusted spend silently under-counts these days")
 
+    # e. Thin data: too few orders to judge a trend or a rate
+    during, before = window_masks(ctx["daily_orders"].index, start, end)
+    orders_now, orders_usual = ctx["daily_orders"][during].mean(), ctx["daily_orders"][before].mean()
+    if orders_now < MIN_DAILY_ORDERS:
+        usual = f"normally {orders_usual:.0f}" if pd.notna(orders_usual) else "no usual level yet"
+        return ("THIN DATA", f"only {orders_now:.0f} orders per day ({usual}); "
+                             f"too few orders to judge, so treat this number as noise")
+
     # b. Raw vs trusted: did the raw number move away from the trusted one?
     if incident["layer"] == "raw":
-        raw_total = raw["raw_by_channel"].sum(axis=1)
+        raw_total = raw["raw_by_segment"].sum(axis=1)
         ratio = (raw_total / raw["trusted_sales"]).dropna()
         during, before = window_masks(ratio.index, start, end)
         normal_ratio, incident_ratio = ratio[before].median(), ratio[during].median()
-        driver = explain_drivers({"raw channel": raw["raw_by_channel"]}, start, end)
-        if abs(incident_ratio / normal_ratio - 1) >= RATIO_CHANGE:
+        driver = explain_drivers({raw["raw_label"]: raw["raw_by_segment"]}, start, end)
+        if pd.notna(incident_ratio) and abs(incident_ratio / normal_ratio - 1) >= RATIO_CHANGE:
             return ("DATA PROBLEM", f"raw revenue was {incident_ratio:.1f}x trusted net sales "
                                     f"(normally {normal_ratio:.1f}x), so the raw feed is wrong, "
                                     f"not the business; {driver}")
         agree = (f"not a data problem: trusted net sales moved together with raw revenue "
                  f"(ratio {incident_ratio:.1f}x, normally {normal_ratio:.1f}x); {driver}")
-        if incident["alert_days"] >= 2:
+        event = event_context(start, end, ctx["events"])
+        if incident["alert_days"] >= 2 or event:
             return ("BUSINESS CHANGE", agree)
         return ("ONE-DAY BLIP", agree)
 
     # c. Not settled yet: the most recent days, with orders still pending
     if (data_end - end).days < RECENT_DAYS:
         mix = raw["status_mix"]
-        pending_share = mix.get("pending", 0) / mix.sum(axis=1)
+        pending_share = mix.get(raw["pending_status"], 0) / mix.sum(axis=1)
         during, before = window_masks(pending_share.index, start, end)
         now, usual = pending_share[during].mean(), pending_share[before].mean()
         if kpi != "marketing_spend" and now >= PENDING_LIFT * max(usual, 0.001):
@@ -246,33 +332,39 @@ def judge(incident, segments, raw, data_end) -> tuple:
 
     # d. Who drove it?
     driver = explain_drivers(segments.get(kpi, {}), start, end)
+    event = event_context(start, end, ctx["events"])
+    if incident["alert_days"] == 1 and event:
+        return ("BUSINESS CHANGE", f"a known calendar event ({event}); {driver}")
     if incident["alert_days"] >= 2:
         return ("BUSINESS CHANGE", f"lasted {incident['alert_days']} alert days; {driver}")
     return ("ONE-DAY BLIP", f"a single unusual day, probably normal variation; {driver}")
 
 
 def main() -> None:
-    if not ALERTS_PATH.exists():
-        sys.exit("Run python scripts/anomaly_alerts.py first.")
-    alerts = pd.read_csv(ALERTS_PATH, parse_dates=["date"])
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--dataset", choices=DOCS, default="brightcart")
+    dataset = parser.parse_args().dataset
+    alerts_path, out_path = DOCS[dataset] / "anomaly_alerts.csv", DOCS[dataset] / "root_cause.csv"
+
+    if not alerts_path.exists():
+        sys.exit(f"Run python scripts/anomaly_alerts.py --dataset {dataset} first.")
+    alerts = pd.read_csv(alerts_path, parse_dates=["date"])
 
     try:
-        segments = brightcart_segments()  # MetricFlow first: it opens the database itself
+        ctx = brightcart_context() if dataset == "brightcart" else olist_context()
     except subprocess.CalledProcessError as error:
         sys.exit(f"MetricFlow query failed:\n{error.stderr}")
-    with duckdb.connect(str(DB_PATH), read_only=True) as con:
-        raw = brightcart_raw(con)
-    data_end = raw["status_mix"].index.max()
+    data_end = ctx["status_mix"].index.max()
 
     incidents = group_incidents(alerts)
-    verdicts = incidents.apply(lambda row: judge(row, segments, raw, data_end), axis=1)
+    verdicts = incidents.apply(lambda row: judge(row, ctx, data_end), axis=1)
     incidents["verdict"] = [v[0] for v in verdicts]
     incidents["explanation"] = [v[1] for v in verdicts]
-    incidents["context"] = incidents.apply(lambda r: event_context(r["start"], r["end"]), axis=1)
+    incidents["context"] = incidents.apply(lambda r: event_context(r["start"], r["end"], ctx["events"]), axis=1)
     incidents = incidents.sort_values("start").reset_index(drop=True)
 
-    OUT_PATH.parent.mkdir(exist_ok=True)
-    incidents.to_csv(OUT_PATH, index=False)
+    out_path.parent.mkdir(exist_ok=True)
+    incidents.to_csv(out_path, index=False)
 
     print(f"{len(alerts)} alert days -> {len(incidents)} incidents\n")
     print(incidents["verdict"].value_counts().to_string(), "\n")
@@ -283,7 +375,7 @@ def main() -> None:
         context = f" [{r['context']}]" if r["context"] else ""
         print(f"{days}  {r['kpi']} {r['alert_type']}{context}")
         print(f"    {r['verdict']}: {r['explanation']}")
-    print(f"\nSaved {OUT_PATH.parent.name}/{OUT_PATH.name}")
+    print(f"\nSaved {out_path.relative_to(PROJECT_DIR)}")
 
 
 if __name__ == "__main__":
