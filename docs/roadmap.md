@@ -16,6 +16,10 @@
   - [ ] Run the dbt project on Snowflake (cloud warehouse)
   - [ ] GitHub Actions: run dbt tests on every push, badge in README
   - [ ] Publish the repository on GitHub
-- [ ] Day 6: TrustLayer on real data
+- [x] Day 6: TrustLayer on real data (Olist, CC BY-NC-SA 4.0) - done early, Dec 21
+  - [x] Loader + dbt staging/marts + 11 real-data quality checks + Trust Scores
+  - [x] Anomaly alerts, root cause (+ thin-data and calendar-event rules), Finance vs Marketing on real data
+  - [x] Monitoring dashboard: Dataset dropdown switches BrightCart / Olist
+  - [ ] Trust dashboard (dq checks + Trust Scores) for Olist
   - [ ] Run the data quality checks and Trust Score on a real public e-commerce dataset (Olist, about 100K orders; confirm license)
   - [ ] Document real problems found that were NOT planted
