@@ -25,6 +25,16 @@ models:
     trust:
       +materialized: table    # trust = data quality checks and the Trust Score
       +schema: trust
+    olist:                    # the REAL Olist data, kept in its own schemas
+      staging:
+        +materialized: view
+        +schema: olist_staging
+      marts:
+        +materialized: table
+        +schema: olist_marts
+      trust:
+        +materialized: table
+        +schema: olist_trust
 
 seeds:
   trustlayer:

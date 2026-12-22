@@ -1,0 +1,24 @@
+# The REAL Olist data, loaded as-is by scripts/load_olist.py (every column is text).
+version: 2
+
+sources:
+  - name: olist_raw
+    description: Real, anonymized orders from Olist, a Brazilian marketplace (Kaggle, CC BY-NC-SA 4.0).
+    schema: olist_raw
+    tables:
+      - name: orders
+        description: One row per order, with its status and five timestamps.
+      - name: order_items
+        description: One row per item in an order (price and shipping per item).
+      - name: order_payments
+        description: One row per payment of an order (an order can be paid in several parts).
+      - name: order_reviews
+        description: Customer reviews (1-5 stars) sent after delivery.
+      - name: customers
+        description: One row per customer_id. A real person (customer_unique_id) gets a NEW customer_id for every order.
+      - name: products
+        description: Product catalog with Portuguese category names.
+      - name: sellers
+        description: Marketplace sellers.
+      - name: category_translation
+        description: Portuguese -> English category names.

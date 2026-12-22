@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: olist_fct_orders
+    description: One row per real Olist order. net_sales = item prices of delivered orders; gross_bookings = item prices + shipping of every order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: person_id
+        description: The real person (Olist's customer_unique_id).
+        data_tests: [not_null]
+      - name: status_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['completed', 'cancelled', 'in_progress']
+
+  - name: olist_fct_order_items
+    description: One row per item sold, with category and seller.
+    columns:
+      - name: order_item_key
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('olist_fct_orders')
+                field: order_id
+
+  - name: olist_dim_customers
+    description: One row per real person.
+    columns:
+      - name: person_id
+        data_tests: [unique, not_null]
+
+  - name: olist_dq_checks
+    description: Data quality checks on the real Olist data (same columns as dq_checks).
+    columns:
+      - name: check_id
+        data_tests: [unique, not_null]
