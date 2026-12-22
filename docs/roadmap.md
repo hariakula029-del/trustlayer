@@ -10,7 +10,7 @@
   - [x] KPI anomaly alerts (rolling median + MAD), validated on planted incidents (4/4 caught)
   - [x] Root-cause analysis: data problem vs not settled yet vs business change, with segment drivers
   - [x] Finance vs Marketing: gross_bookings vs net_sales, reconciliation bridge to the cent
-  - [ ] Trust-aware AI analyst that warns on low-trust numbers
+  - [x] Trust-aware AI analyst that warns on low-trust numbers (benchmark/ask.py)
 - [ ] Day 5: results, Streamlit demo, README, interview prep
   - [ ] Cost-of-bad-data estimate
   - [ ] Run the dbt project on Snowflake (cloud warehouse)

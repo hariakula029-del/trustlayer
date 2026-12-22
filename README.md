@@ -39,6 +39,23 @@ The same model (Gemini 3.5 Flash Lite) answered 30 business questions three ways
 
 *Illustrative, not a research result: one model, 30 questions, written by me knowing the data's traps.*
 
+**Ask TrustLayer** turns this into a tool: type any business question, the AI asks the
+semantic layer (it never writes SQL), and every answer comes with the Trust Score of the KPIs it used.
+
+```
+$ python benchmark/ask.py "What is customer acquisition cost by channel?"
+
+ANSWER
+  Customer acquisition cost ranges from $9.01 for email up to $59.19 for google_ads.
+
+CAN WE TRUST IT?
+  Customer acquisition cost (CAC): Trust Score 82.3 (Low)
+    WARNING: Customers without acquisition channel. Customers with no channel can't be credited to any channel
+    Treat this as a direction to check, not a fact to act on.
+```
+
+Questions the data can't answer (e.g. "How many employees?") get an honest "I can't answer that", not a guess.
+
 **3. Alerts that say *why*, not just *what*.**
 Anomaly detection (rolling 28-day median + MAD) caught **4 of 4** planted incidents in BrightCart.
 Each alert then gets a verdict: **DATA PROBLEM**, **NOT SETTLED YET**, **THIN DATA**,
@@ -127,6 +144,7 @@ cd ..
 python scripts/anomaly_alerts.py         # alerts
 python scripts/root_cause.py             # verdicts
 python scripts/revenue_definitions.py    # Finance vs Marketing bridge
+python benchmark/ask.py                  # ask your own questions (needs GEMINI_API_KEY in .env)
 ```
 
 ### With the real data (Olist)
