@@ -220,7 +220,7 @@ def check_events(alerts: pd.DataFrame, events: list, question: str) -> None:
         days = pd.date_range(start, end, freq="D")
         hits = alerts[(alerts["kpi"] == kpi) & alerts["date"].isin(days)]
         status = "caught" if len(hits) else "MISSED"
-        print(f"  {'✅' if len(hits) else '❌'} {label}: {status} "
+        print(f"  {'CAUGHT' if len(hits) else 'MISSED'} {label}: {status} "
               f"({len(hits)} alert day(s) between {start} and {end})")
 
 

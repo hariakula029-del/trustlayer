@@ -155,7 +155,7 @@ def main() -> None:
           .to_string(index=False, formatters={"gross_bookings": (cur + "{:,.0f}").format,
                                               "net_sales": (cur + "{:,.0f}").format,
                                               "gap_pct": "{:.1f}%".format}))
-    print("\n✅ Bridge adds up to the cent in every month")
+    print("\nOK: Bridge adds up to the cent in every month")
     print(f"Saved {out_path.relative_to(PROJECT_DIR)}")
 
 

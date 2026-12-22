@@ -6,16 +6,16 @@ June 1, 2026, so everyone had at least 6 months to come back.
 Queries: `notebooks/02_business_analysis.sql`. Definitions: `docs/kpi_dictionary.md`.
 
 **Every finding carries the Trust Score of the KPI it relies on.** A finding
-built on a 🔴 Low-trust number is a direction to test, not a fact to act on blindly.
+built on a Low-trust number is a direction to test, not a fact to act on blindly.
 
 ## Summary
 
 | # | Finding | Estimated value | Recommendation | Trust |
 |---|---|---|---|---|
-| 1 | TikTok customers are disloyal, yet TikTok is the 2nd most profitable paid channel | Avoids cutting a channel that returns $3.24 profit per $1 | **Keep TikTok. Fix its retention with email** | 🔴 CAC 82.3 |
-| 2 | A late first delivery cuts repeat purchases from 62% to 36% | $138K net sales lost (about $70K profit) | **Fix holiday and marketplace delivery first** | 🟢 100 |
-| 3 | 20% welcome discounts attract one-time buyers; 10–15% don't | $211K net sales gap (about $107K profit) | **Cap first-order discounts at 15%** | 🟢 99.8 |
-| 4 | Clothing has the lowest margin and 2.4× the refund rate | $72K sales recoverable, plus margin upside | **Add size guidance; review clothing pricing** | 🟡 88.5 |
+| 1 | TikTok customers are disloyal, yet TikTok is the 2nd most profitable paid channel | Avoids cutting a channel that returns $3.24 profit per $1 | **Keep TikTok. Fix its retention with email** | Low (CAC 82.3) |
+| 2 | A late first delivery cuts repeat purchases from 62% to 36% | $138K net sales lost (about $70K profit) | **Fix holiday and marketplace delivery first** | High (100) |
+| 3 | 20% welcome discounts attract one-time buyers; 10–15% don't | $211K net sales gap (about $107K profit) | **Cap first-order discounts at 15%** | High (99.8) |
+| 4 | Clothing has the lowest margin and 2.4× the refund rate | $72K sales recoverable, plus margin upside | **Add size guidance; review clothing pricing** | Medium (88.5) |
 
 ---
 
@@ -40,7 +40,7 @@ Email is the most efficient channel BrightCart has, so a welcome email series fo
 TikTok customers is the natural first test. Every point of repeat rate gained
 raises the return on money BrightCart is already spending.
 
-**Trust caveat 🔴:** CAC has a Low Trust Score (82.3). 8% of customers have no recorded
+**Trust caveat (Low):** CAC has a Low Trust Score (82.3). 8% of customers have no recorded
 channel, so every channel's CAC is slightly overstated, and TikTok's feed was missing
 10 days in August 2025. The ranking is clear enough to act on, but the exact ratios
 should be re-checked once channel tracking is fixed.
@@ -68,7 +68,7 @@ Fix the two worst spots first: the marketplace partner (late 1 in 5 times, even
 outside the holidays) and holiday capacity. For first orders that do arrive late,
 test a proactive apology with a small credit, which costs less than losing the customer.
 
-**Trust 🟢:** late delivery rate 100. No known data issues.
+**Trust (High):** late delivery rate 100. No known data issues.
 
 ## 3. The 20% welcome discount buys one-time shoppers
 
@@ -89,7 +89,7 @@ hunters who don't come back.
 **Recommendation:** cap welcome discounts at 15%. The data shows 15% keeps
 the conversion benefit without the loyalty cost.
 
-**Trust 🟢:** net sales 99.8, repeat purchase rate 95.0.
+**Trust (High):** net sales 99.8, repeat purchase rate 95.0.
 
 ## 4. Clothing quietly earns the least
 
@@ -110,7 +110,7 @@ pricing or supplier terms) would add about **$42K** in profit on today's sales.
 and review clothing prices and supplier costs. Until then, a clothing sale is worth
 noticeably less profit than the same sale in any other category.
 
-**Trust 🟡:** gross margin 88.5. 5% of sales have no product cost in the catalog,
+**Trust (Medium):** gross margin 88.5. 5% of sales have no product cost in the catalog,
 so margins are calculated on the 95% that do.
 
 ---
@@ -120,7 +120,7 @@ so margins are calculated on the 95% that do.
 - **Holiday paradox:** November has the highest net sales and the lowest average
   order value ($102 vs about $110), because holiday discounts drive more, smaller orders.
 - **Customer satisfaction is low (2.99 / 5), but treat it with care:** only 40% of
-  customers answer the survey (Trust 🔴 82.1). Late-delivery tickets score lowest.
+  customers answer the survey (Trust Low, 82.1). Late-delivery tickets score lowest.
 
 ## How confident are these numbers?
 

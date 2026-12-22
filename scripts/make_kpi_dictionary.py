@@ -27,7 +27,6 @@ MANIFEST = DBT_DIR / "target" / "manifest.json"
 DB_PATH = PROJECT_DIR / "warehouse" / "trustlayer.duckdb"
 OUT_PATH = PROJECT_DIR / "docs" / "kpi_dictionary.md"
 
-LEVEL_ICON = {"High": "🟢", "Medium": "🟡", "Low": "🔴"}
 AGG_WORDS = {"sum": "Sum of", "count": "Count of", "average": "Average of", "count_distinct": "Distinct count of"}
 
 
@@ -96,14 +95,14 @@ def main():
     lines = [
         "# BrightCart KPI dictionary",
         "",
-        f"*Generated automatically on {date.today():%B %d, %Y} from the semantic layer and the Trust Score. "
+        f"*Built by a script on {date.today():%B %d, %Y} from the semantic layer and the Trust Score. "
         "Do not edit by hand: run `python scripts/make_kpi_dictionary.py`.*",
         "",
         "Every number below has **one** official definition. Dashboards, analysts and the AI "
         "analyst all use these definitions, so the same question always gets the same answer.",
         "",
-        "**Trust levels:** 🟢 High (95+) use with confidence · 🟡 Medium (85–95) mention the caveat · "
-        "🔴 Low (below 85) explain the gap before deciding anything",
+        "**Trust levels:** High (95+) use with confidence · Medium (85–95) mention the caveat · "
+        "Low (below 85) explain the gap before deciding anything",
         "",
         "## Summary",
         "",
@@ -115,7 +114,7 @@ def main():
         score, level = trust[m["name"]][:2]
         lines.append(f"| [{m['label']}](#{m['name']}) | {meta['question']} | "
                      f"{fmt(values.get(m['name']), meta['format'])} | "
-                     f"{LEVEL_ICON[level]} {score:.1f} | {meta['owner']} |")
+                     f"{score:.1f} {level} | {meta['owner']} |")
 
     lines += ["", "## Definitions", ""]
     for m in official:
@@ -132,7 +131,7 @@ def main():
             "",
             f"**Formula:** {formula(m, metrics, measures)}",
             "",
-            f"**Trust:** {LEVEL_ICON[level]} **{score:.1f} ({level})**"
+            f"**Trust:** **{score:.1f} ({level})**"
             + (f". Main caveat: *{issue}*. {why}." if issue else ". No known data quality issues."),
             "",
         ]

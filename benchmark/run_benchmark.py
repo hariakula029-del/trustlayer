@@ -93,7 +93,7 @@ def main():
                 records.append(record)
                 out.write(json.dumps(record, default=str) + "\n")
                 out.flush()
-                mark = "✅" if record["correct"] else "❌"
+                mark = "RIGHT" if record["correct"] else "WRONG"
                 detail = record["error"] or f"{record['answer']!r} (expected {expected!r})"
                 print(f"{q['id']} {analyst.name:<10} {mark} {str(detail)[:110]}")
                 time.sleep(PAUSE_SECONDS)
